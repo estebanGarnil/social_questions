@@ -1,5 +1,8 @@
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
+
+from .catalog import CatalogView
 
 from .views import (
     CollaborationCollectionView,
@@ -12,11 +15,28 @@ from .views import (
     QuestionListViewSet,
 )
 
+
 router = DefaultRouter()
-router.register("lists", QuestionListViewSet, basename="question-list")
-router.register("history", ExplorationViewSet, basename="history")
+
+router.register(
+    "lists",
+    QuestionListViewSet,
+    basename="question-list",
+)
+
+router.register(
+    "history",
+    ExplorationViewSet,
+    basename="history",
+)
+
 
 urlpatterns = [
+    path(
+        "discovery/catalog/",
+        CatalogView.as_view(),
+        name="discovery-catalog",
+    ),
     path(
         "discovery/home/",
         HomeDiscoveryView.as_view(),

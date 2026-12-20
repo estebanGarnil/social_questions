@@ -1,0 +1,23 @@
+
+{
+  "slug": "tu-preferes",
+  "name": "Tu préfères ?",
+  "description": "Des dilemmes à résoudre entre amis.",
+  "visibility": "public",
+  "show_on_home": true,
+  "display_order": 1,
+  "color": "blue",
+  "icon": "split",
+  "questions": [
+    "Tu préfères pouvoir voler ou devenir invisible ?",
+    "Tu préfères voyager dans le passé ou dans le futur ?",
+    "Tu préfères vivre à la montagne ou au bord de la mer ?",
+    "Tu préfères ne plus jamais regarder de films ou ne plus jamais écouter de musique ?",
+    "Tu préfères connaître ton avenir ou pouvoir changer ton passé ?",
+    "Tu préfères ne jamais avoir froid ou ne jamais avoir trop chaud ?",
+    "Tu préfères pouvoir parler toutes les langues ou jouer de tous les instruments ?",
+    "Tu préfères être toujours en avance ou toujours en retard ?",
+    "Tu préfères vivre sans télévision ou sans réseaux sociaux ?",
+    "Tu préfères avoir une mémoire parfaite ou apprendre n'importe quoi instantanément ?"
+  ]
+}

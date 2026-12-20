@@ -1,0 +1,76 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'admin:index' %}">
+            Accueil
+        </a>
+        &rsaquo;
+        <a href="{% url 'admin:question_lists_questionlist_changelist' %}">
+            Listes de questions
+        </a>
+        &rsaquo;
+        Importation JSON
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main">
+
+        <p>
+            Importez une nouvelle liste officielle ou
+            ajoutez des questions à une liste existante.
+        </p>
+
+        <p>
+            Les listes sont identifiées par leur slug.
+            Les questions déjà présentes sont ignorées.
+            Aucune question existante n'est supprimée.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <fieldset class="module aligned">
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="form-row">
+
+                        {{ field.errors }}
+
+                        <div>
+                            {{ field.label_tag }}
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="help">
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            </fieldset>
+
+            <div class="submit-row">
+                <input
+                    type="submit"
+                    value="Importer la liste"
+                    class="default"
+                >
+
+                <a href="{% url 'admin:question_lists_questionlist_changelist' %}">
+                    Annuler
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+{% endblock %}

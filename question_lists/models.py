@@ -1,3 +1,4 @@
+
 import uuid
 
 from django.conf import settings
@@ -10,7 +11,11 @@ from django.utils import timezone
 class TimeStampedUUIDModel(models.Model):
     """Shared UUID and timestamp fields."""
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -23,23 +28,74 @@ class QuestionList(TimeStampedUUIDModel):
         PUBLIC = "public", "Publique"
         PRIVATE = "private", "Privée"
 
+    class Color(models.TextChoices):
+        BLUE = "blue", "Bleu"
+        GREEN = "green", "Vert"
+        YELLOW = "yellow", "Jaune"
+        RED = "red", "Corail"
+        PURPLE = "purple", "Violet"
+        ORANGE = "orange", "Orange"
+
+    class Icon(models.TextChoices):
+        GAMEPAD = "gamepad-2", "Manette"
+        SPLIT = "split", "Choix"
+        HAND = "hand", "Main"
+        USERS = "users", "Groupe"
+        FLAME = "flame", "Flamme"
+        MESSAGES = "messages-square", "Discussion"
+        HEART = "heart-handshake", "Amitié"
+        MESSAGE = "message-circle", "Question"
+        BRAIN = "brain", "Réflexion"
+        SPARKLES = "sparkles", "Étoiles"
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="owned_question_lists",
     )
+
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+
     visibility = models.CharField(
         max_length=10,
         choices=Visibility.choices,
         default=Visibility.PRIVATE,
     )
+
     is_active = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
+    # Official list configuration
+
+    is_official = models.BooleanField(default=False)
+
+    official_slug = models.SlugField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True,
+    )
+
+    show_on_home = models.BooleanField(default=False)
+
+    display_order = models.PositiveIntegerField(default=0)
+
+    color = models.CharField(
+        max_length=20,
+        choices=Color.choices,
+        default=Color.BLUE,
+    )
+
+    icon = models.CharField(
+        max_length=30,
+        choices=Icon.choices,
+        default=Icon.GAMEPAD,
+    )
+
     class Meta:
         ordering = ("-created_at",)
+
         indexes = [
             models.Index(fields=("visibility", "is_active")),
             models.Index(fields=("owner", "is_active")),
@@ -48,18 +104,47 @@ class QuestionList(TimeStampedUUIDModel):
     def __str__(self) -> str:
         return self.name
 
+    def clean(self) -> None:
+        super().clean()
+
+        errors = {}
+
+        if self.show_on_home and not self.is_official:
+            errors["show_on_home"] = (
+                "Seules les listes officielles peuvent "
+                "être affichées dans la sélection officielle."
+            )
+
+        if self.official_slug and not self.is_official:
+            errors["official_slug"] = (
+                "Seules les listes officielles peuvent "
+                "posséder un identifiant officiel."
+            )
+
+        if errors:
+            raise ValidationError(errors)
+
     def role_for(self, user) -> str | None:
         if not user or not user.is_authenticated:
             return None
+
         if self.owner_id == user.id:
             return "owner"
-        return self.collaborations.filter(user=user).values_list("role", flat=True).first()
+
+        return (
+            self.collaborations
+            .filter(user=user)
+            .values_list("role", flat=True)
+            .first()
+        )
 
     def can_view(self, user) -> bool:
         if not self.is_active:
             return False
+
         if self.visibility == self.Visibility.PUBLIC:
             return True
+
         return self.role_for(user) is not None
 
     def can_contribute(self, user) -> bool:
@@ -78,7 +163,14 @@ class QuestionList(TimeStampedUUIDModel):
     def soft_delete(self) -> None:
         self.is_active = False
         self.deleted_at = timezone.now()
-        self.save(update_fields=("is_active", "deleted_at", "updated_at"))
+
+        self.save(
+            update_fields=(
+                "is_active",
+                "deleted_at",
+                "updated_at",
+            )
+        )
 
 
 class Collaboration(TimeStampedUUIDModel):
@@ -91,11 +183,13 @@ class Collaboration(TimeStampedUUIDModel):
         on_delete=models.CASCADE,
         related_name="collaborations",
     )
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="list_collaborations",
     )
+
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
@@ -109,13 +203,15 @@ class Collaboration(TimeStampedUUIDModel):
                 name="unique_collaborator_per_list",
             )
         ]
+
         ordering = ("created_at",)
 
     def clean(self) -> None:
         if self.question_list_id and self.user_id:
             if self.question_list.owner_id == self.user_id:
                 raise ValidationError(
-                    "Le propriétaire ne doit pas être ajouté comme collaborateur."
+                    "Le propriétaire ne doit pas être ajouté "
+                    "comme collaborateur."
                 )
 
 
@@ -125,11 +221,13 @@ class Subscription(TimeStampedUUIDModel):
         on_delete=models.CASCADE,
         related_name="subscriptions",
     )
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="list_subscriptions",
     )
+
     notifications_enabled = models.BooleanField(default=True)
 
     class Meta:
@@ -139,6 +237,7 @@ class Subscription(TimeStampedUUIDModel):
                 name="unique_subscription_per_list",
             )
         ]
+
         ordering = ("-created_at",)
 
 
@@ -148,25 +247,33 @@ class Question(TimeStampedUUIDModel):
         on_delete=models.CASCADE,
         related_name="questions",
     )
+
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="authored_questions",
     )
+
     text = models.TextField()
+
     image = models.ImageField(
         upload_to="questions/%Y/%m/",
         null=True,
         blank=True,
     )
+
     position = models.PositiveIntegerField(default=0)
+
     is_active = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("position", "created_at")
+
         indexes = [
-            models.Index(fields=("question_list", "is_active", "position")),
+            models.Index(
+                fields=("question_list", "is_active", "position"),
+            ),
         ]
 
     def __str__(self) -> str:
@@ -175,7 +282,14 @@ class Question(TimeStampedUUIDModel):
     def soft_delete(self) -> None:
         self.is_active = False
         self.deleted_at = timezone.now()
-        self.save(update_fields=("is_active", "deleted_at", "updated_at"))
+
+        self.save(
+            update_fields=(
+                "is_active",
+                "deleted_at",
+                "updated_at",
+            )
+        )
 
 
 class Exploration(TimeStampedUUIDModel):
@@ -188,24 +302,37 @@ class Exploration(TimeStampedUUIDModel):
         on_delete=models.CASCADE,
         related_name="list_explorations",
     )
+
     question_list = models.ForeignKey(
         QuestionList,
         on_delete=models.CASCADE,
         related_name="explorations",
     )
+
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.IN_PROGRESS,
     )
+
     completed_at = models.DateTimeField(null=True, blank=True)
-    question_count_at_completion = models.PositiveIntegerField(default=0)
-    cycle_id = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
+
+    question_count_at_completion = models.PositiveIntegerField(
+        default=0,
+    )
+
+    cycle_id = models.UUIDField(
+        default=uuid.uuid4,
+        editable=False,
+        db_index=True,
+    )
+
     question_limit = models.PositiveSmallIntegerField(default=20)
     list_completed = models.BooleanField(default=False)
 
     class Meta:
         ordering = ("-created_at",)
+
         constraints = [
             models.UniqueConstraint(
                 fields=("user", "question_list"),
@@ -213,15 +340,24 @@ class Exploration(TimeStampedUUIDModel):
                 name="unique_active_exploration_per_user_list",
             )
         ]
+
         indexes = [
-            models.Index(fields=("user", "question_list", "status")),
+            models.Index(
+                fields=("user", "question_list", "status"),
+            ),
         ]
 
-    def complete(self, question_count: int, *, list_completed: bool = False) -> None:
+    def complete(
+        self,
+        question_count: int,
+        *,
+        list_completed: bool = False,
+    ) -> None:
         self.status = self.Status.COMPLETED
         self.completed_at = timezone.now()
         self.question_count_at_completion = question_count
         self.list_completed = list_completed
+
         self.save(
             update_fields=(
                 "status",
@@ -239,26 +375,36 @@ class QuestionView(TimeStampedUUIDModel):
         on_delete=models.CASCADE,
         related_name="question_views",
     )
+
     question = models.ForeignKey(
         Question,
         on_delete=models.PROTECT,
         related_name="view_history",
     )
+
     shown_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ("shown_at",)
+
         constraints = [
             models.UniqueConstraint(
                 fields=("exploration", "question"),
                 name="unique_question_per_exploration",
             )
         ]
+
         indexes = [
             models.Index(fields=("exploration", "shown_at")),
         ]
 
     def clean(self) -> None:
         if self.exploration_id and self.question_id:
-            if self.exploration.question_list_id != self.question.question_list_id:
-                raise ValidationError("La question doit appartenir à la liste du parcours.")
+            if (
+                self.exploration.question_list_id
+                != self.question.question_list_id
+            ):
+                raise ValidationError(
+                    "La question doit appartenir "
+                    "à la liste du parcours."
+                )
