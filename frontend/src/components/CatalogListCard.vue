@@ -65,7 +65,7 @@ const authorName = computed(() => {
     }"
     :data-color="item.color"
     :to="{
-      name: 'list-detail',
+      name: 'list-play',
       params: { id: item.id },
     }"
   >
@@ -75,6 +75,7 @@ const authorName = computed(() => {
     <template v-if="item.is_official">
 
       <div class="catalog-card-top">
+
         <component
           :is="listIcon"
           class="catalog-card-icon"
@@ -85,9 +86,11 @@ const authorName = computed(() => {
           class="catalog-card-arrow"
           aria-hidden="true"
         />
+
       </div>
 
       <div class="catalog-card-info">
+
         <h3 class="catalog-card-title">
           {{ item.name }}
         </h3>
@@ -95,6 +98,7 @@ const authorName = computed(() => {
         <span class="catalog-card-count">
           {{ questionLabel }}
         </span>
+
       </div>
 
     </template>
@@ -104,11 +108,13 @@ const authorName = computed(() => {
     <template v-else>
 
       <div class="catalog-card-icon-box">
+
         <component
           :is="listIcon"
           class="catalog-card-icon"
           aria-hidden="true"
         />
+
       </div>
 
       <div class="catalog-card-info">

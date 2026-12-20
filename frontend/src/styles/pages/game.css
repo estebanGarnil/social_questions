@@ -1,0 +1,503 @@
+
+/* ==========================================================
+   GAME PAGE
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Game layout
+   ---------------------------------------------------------- */
+
+.game-page {
+  --game-color: var(--color-blue);
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(100% - 32px, 640px);
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin-inline: auto;
+
+  padding-top: max(
+    var(--space-4),
+    env(safe-area-inset-top, 0px)
+  );
+
+  padding-bottom: max(
+    var(--space-5),
+    calc(
+      env(safe-area-inset-bottom, 0px) +
+      var(--space-3)
+    )
+  );
+
+  gap: var(--space-6);
+}
+
+/* ----------------------------------------------------------
+   2. Game colors
+   ---------------------------------------------------------- */
+
+.game-page[data-color="blue"] {
+  --game-color: var(--color-blue);
+}
+
+.game-page[data-color="green"] {
+  --game-color: var(--color-green);
+}
+
+.game-page[data-color="yellow"] {
+  --game-color: var(--color-yellow);
+}
+
+.game-page[data-color="red"] {
+  --game-color: var(--color-red);
+}
+
+.game-page[data-color="purple"] {
+  --game-color: var(--color-purple);
+}
+
+.game-page[data-color="orange"] {
+  --game-color: var(--color-orange, #f7b981);
+}
+
+/* ----------------------------------------------------------
+   3. Header
+   ---------------------------------------------------------- */
+
+.game-header {
+  display: grid;
+
+  grid-template-columns:
+    44px
+    minmax(0, 1fr)
+    44px;
+
+  align-items: center;
+
+  gap: var(--space-3);
+}
+
+.game-back {
+  width: 44px;
+  min-height: 44px;
+
+  padding: 0;
+}
+
+.game-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.game-title {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: clamp(
+    1.25rem,
+    5vw,
+    1.65rem
+  );
+
+  font-weight: 600;
+
+  text-align: center;
+  line-height: 1.15;
+}
+
+/* ----------------------------------------------------------
+   4. Active game
+   ---------------------------------------------------------- */
+
+.game-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  min-width: 0;
+
+  gap: var(--space-5);
+}
+
+/* ----------------------------------------------------------
+   5. Progress
+   ---------------------------------------------------------- */
+
+.game-progress {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-3);
+}
+
+.game-progress-count {
+  flex-shrink: 0;
+
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-bold);
+
+  font-variant-numeric: tabular-nums;
+}
+
+.game-progress-track {
+  flex: 1;
+
+  height: 15px;
+
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-xs);
+
+  overflow: hidden;
+}
+
+.game-progress-track > span {
+  display: block;
+
+  height: 100%;
+
+  background: var(--game-color);
+
+  transition:
+    width var(--transition-normal);
+}
+
+/* ----------------------------------------------------------
+   6. Question card
+   ---------------------------------------------------------- */
+
+.game-question-card {
+  display: flex;
+  flex: 1;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 280px;
+
+  padding: var(--space-6);
+
+  gap: var(--space-5);
+
+  color: var(--color-ink);
+  background: var(--game-color);
+
+  border: 3px solid var(--border-color);
+  border-radius: var(--radius-xl);
+
+  box-shadow: var(--shadow-lg);
+
+  text-align: center;
+
+  animation:
+    game-question-appear
+    140ms
+    ease-out;
+}
+
+.game-question-text {
+  width: 100%;
+
+  margin: 0;
+
+  color: var(--color-ink);
+
+  font-family: var(--font-heading);
+
+  font-size: clamp(
+    1.65rem,
+    6.5vw,
+    2.5rem
+  );
+
+  font-weight: 600;
+
+  line-height: 1.23;
+
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.game-question-image {
+  display: block;
+
+  width: 100%;
+  max-width: 440px;
+
+  max-height: min(30dvh, 300px);
+
+  object-fit: contain;
+
+  border-radius: var(--radius-md);
+}
+
+@keyframes game-question-appear {
+  from {
+    opacity: 0.8;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ----------------------------------------------------------
+   7. Game controls
+   ---------------------------------------------------------- */
+
+.game-controls {
+  display: grid;
+
+  grid-template-columns:
+    58px
+    minmax(0, 1fr);
+
+  gap: var(--space-3);
+
+  padding-top: var(--space-1);
+}
+
+.game-controls .button {
+  min-height: 58px;
+
+  font-size: 1.1rem;
+}
+
+.game-previous {
+  padding: 0;
+}
+
+.game-next {
+  width: 100%;
+}
+
+.game-controls svg {
+  width: 23px;
+  height: 23px;
+
+  flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------
+   8. End of game
+   ---------------------------------------------------------- */
+
+.game-finished {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: var(--space-6);
+}
+
+.game-result-card {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+
+  padding:
+    var(--space-10)
+    var(--space-6);
+
+  gap: var(--space-3);
+
+  text-align: center;
+
+  background: var(--color-surface);
+
+  border: 3px solid var(--border-color);
+  border-radius: var(--radius-xl);
+
+  box-shadow: var(--shadow-lg);
+}
+
+.game-trophy {
+  width: 64px;
+  height: 64px;
+
+  margin-bottom: var(--space-3);
+
+  color: var(--color-ink);
+
+  fill: var(--color-yellow);
+  stroke-width: 1.8;
+}
+
+.game-result-title {
+  margin: 0;
+
+  font-size: clamp(
+    1.8rem,
+    7vw,
+    2.5rem
+  );
+
+  font-weight: 600;
+}
+
+.game-result-count {
+  margin-top: var(--space-3);
+
+  font-family: var(--font-heading);
+
+  font-size: 2rem;
+  font-weight: 600;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.game-result-label {
+  margin: 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.9rem;
+}
+
+.game-result-progress {
+  flex: none;
+
+  width: 100%;
+  height: 18px;
+
+  margin-top: var(--space-3);
+}
+
+.game-result-progress > span {
+  background: var(--color-green);
+}
+
+.game-result-actions {
+  display: grid;
+
+  gap: var(--space-3);
+}
+
+.game-result-actions .button {
+  min-height: 54px;
+}
+
+.game-result-actions svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ----------------------------------------------------------
+   9. Loading and error states
+   ---------------------------------------------------------- */
+
+.game-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: var(--space-4);
+}
+
+.game-empty {
+  padding: var(--space-6);
+
+  color: var(--color-muted);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+
+  text-align: center;
+}
+
+/* ----------------------------------------------------------
+   10. Small screens
+   ---------------------------------------------------------- */
+
+@media (max-width: 360px) {
+  .game-page {
+    width: calc(100% - 24px);
+
+    gap: var(--space-5);
+  }
+
+  .game-question-card {
+    padding: var(--space-4);
+  }
+
+  .game-question-text {
+    font-size: 1.6rem;
+  }
+
+  .game-stage {
+    gap: var(--space-4);
+  }
+}
+
+@media (max-height: 650px) {
+  .game-page {
+    gap: var(--space-4);
+  }
+
+  .game-question-card {
+    min-height: 220px;
+
+    padding: var(--space-5);
+  }
+
+  .game-question-image {
+    max-height: 160px;
+  }
+}
+
+/* ----------------------------------------------------------
+   11. Desktop
+   ---------------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .game-page {
+    min-height: min(100dvh, 850px);
+
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+
+    gap: var(--space-8);
+  }
+
+  .game-question-card {
+    min-height: 350px;
+
+    padding: var(--space-10);
+  }
+
+  .game-stage {
+    gap: var(--space-6);
+  }
+
+  .game-controls .button {
+    min-height: 62px;
+  }
+}
+
+/* ----------------------------------------------------------
+   12. Reduced motion
+   ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .game-question-card {
+    animation: none;
+  }
+
+  .game-progress-track > span {
+    transition: none;
+  }
+}

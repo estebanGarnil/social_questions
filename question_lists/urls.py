@@ -3,6 +3,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .catalog import CatalogView
+from .game import GameView
 
 from .views import (
     CollaborationCollectionView,
@@ -46,6 +47,11 @@ urlpatterns = [
         "discovery/search/",
         GlobalSearchView.as_view(),
         name="global-search",
+    ),
+    path(
+        "lists/<uuid:list_id>/play/",
+        GameView.as_view(),
+        name="list-game",
     ),
     path(
         "lists/<uuid:list_id>/questions/",

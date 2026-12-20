@@ -1,9 +1,11 @@
+
 import { createRouter, createWebHistory } from "vue-router"
 
 import { useAuthStore } from "@/stores/auth"
 
 const router = createRouter({
   history: createWebHistory(),
+
   routes: [
     {
       path: "/",
@@ -42,7 +44,6 @@ const router = createRouter({
       path: "/listes/:id/jouer",
       name: "list-play",
       component: () => import("@/views/PlayListView.vue"),
-      meta: { requiresAuth: true },
     },
     {
       path: "/listes/:id/editer",
@@ -62,20 +63,34 @@ const router = createRouter({
       component: () => import("@/views/PublicProfileView.vue"),
     },
   ],
+
   scrollBehavior: () => ({ top: 0 }),
 })
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+
+  if (
+    to.meta.requiresAuth &&
+    !auth.isAuthenticated
+  ) {
     return {
       name: "login",
-      query: { redirect: to.fullPath },
+      query: {
+        redirect: to.fullPath,
+      },
     }
   }
-  if (to.meta.guestOnly && auth.isAuthenticated) {
-    return { name: "home" }
+
+  if (
+    to.meta.guestOnly &&
+    auth.isAuthenticated
+  ) {
+    return {
+      name: "home",
+    }
   }
+
   return true
 })
 
