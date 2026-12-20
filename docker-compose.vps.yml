@@ -99,7 +99,7 @@ networks:
 
   edge:
     external: true
-    name: wikipath-edge
+    name: dancefloor-edge
 
 
 volumes:
