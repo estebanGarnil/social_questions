@@ -1,0 +1,694 @@
+
+/* ==========================================================
+   DESIGN SYSTEM
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Design tokens
+   ---------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Colors */
+
+  --color-ink: #25282e;
+  --color-muted: #595e67;
+
+  --color-background: #f7f5eb;
+  --color-surface: #ffffff;
+  --color-surface-soft: #eeece3;
+  --color-divider: #d7d4ca;
+
+  --color-blue: #a9d8fc;
+  --color-blue-hover: #8bc8f5;
+  --color-blue-dark: #245c91;
+
+  --color-green: #a4e0a0;
+  --color-green-hover: #8bd287;
+  --color-green-dark: #28652f;
+
+  --color-yellow: #f8cc62;
+  --color-yellow-hover: #efbd43;
+
+  --color-red: #f4a8a4;
+  --color-red-hover: #ed8d87;
+  --color-red-dark: #902f2f;
+
+  --color-purple: #c6b3f5;
+
+  /* Typography */
+
+  --font-heading: "Fredoka Variable", sans-serif;
+  --font-body: "Nunito Variable", sans-serif;
+
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+
+  /* Borders */
+
+  --border-width: 2px;
+  --border-width-thick: 3px;
+  --border-color: var(--color-ink);
+
+  --border-default: var(--border-width) solid var(--border-color);
+
+  /* Border radius */
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Spacing */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Solid shadows */
+
+  --shadow-sm: 0 2px 0 var(--color-ink);
+  --shadow-md: 0 4px 0 var(--color-ink);
+  --shadow-lg: 0 6px 0 var(--color-ink);
+
+  /* Animations */
+
+  --transition-fast: 100ms ease;
+  --transition-normal: 180ms ease;
+
+  /* Compatibility with existing styles */
+
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --paper: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-soft: var(--color-surface-soft);
+  --line: var(--color-ink);
+
+  --primary: var(--color-blue);
+  --primary-dark: var(--color-blue-hover);
+
+  --secondary: var(--color-green);
+  --secondary-ink: var(--color-ink);
+
+  --accent: var(--color-yellow);
+  --danger: var(--color-red);
+  --success: var(--color-green-dark);
+
+  --shadow: var(--shadow-md);
+
+  color: var(--color-ink);
+  background: var(--color-background);
+
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-normal);
+}
+
+/* ----------------------------------------------------------
+   2. Base styles
+   ---------------------------------------------------------- */
+
+body {
+  color: var(--color-ink);
+  background-color: var(--color-background);
+
+  background-image:
+    linear-gradient(
+      #e8e5da 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      #e8e5da 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+}
+
+/* ----------------------------------------------------------
+   3. Typography
+   ---------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+}
+
+p {
+  line-height: 1.6;
+}
+
+strong,
+b {
+  font-weight: var(--font-weight-bold);
+}
+
+::selection {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-blue-dark);
+  outline-offset: 4px;
+}
+
+/* ----------------------------------------------------------
+   4. Buttons
+   ---------------------------------------------------------- */
+
+.button {
+  --button-background: var(--color-surface);
+  --button-hover: var(--color-surface-soft);
+  --button-color: var(--color-ink);
+
+  min-height: 48px;
+
+  padding-inline: var(--space-5);
+
+  color: var(--button-color);
+  background: var(--button-background);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  box-shadow: var(--shadow-md);
+
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* Primary */
+
+.button-primary {
+  --button-background: var(--color-blue);
+  --button-hover: var(--color-blue-hover);
+}
+
+/* Secondary */
+
+.button-secondary {
+  --button-background: var(--color-green);
+  --button-hover: var(--color-green-hover);
+}
+
+/* Accent */
+
+.button-accent {
+  --button-background: var(--color-yellow);
+  --button-hover: var(--color-yellow-hover);
+}
+
+/* Neutral */
+
+.button-ghost {
+  --button-background: var(--color-surface);
+  --button-hover: var(--color-surface-soft);
+}
+
+/* Danger */
+
+.button-danger {
+  --button-background: var(--color-red);
+  --button-hover: var(--color-red-hover);
+}
+
+/* Sizes */
+
+.button-small {
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  font-size: 0.85rem;
+
+  box-shadow: var(--shadow-sm);
+}
+
+.button-large {
+  min-height: 56px;
+  padding-inline: var(--space-6);
+  font-size: 1.1rem;
+}
+
+.button-full {
+  width: 100%;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled):not(.disabled) {
+    background: var(--button-hover);
+    border-color: var(--border-color);
+  }
+
+  .button-primary:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
+    transform: none;
+  }
+
+  .button-small.button-primary:hover:not(:disabled) {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* Pressed */
+
+.button:active:not(:disabled):not(.disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-ink);
+}
+
+.button-small:active:not(:disabled):not(.disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Disabled */
+
+.button:disabled,
+.button.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------
+   5. Forms
+   ---------------------------------------------------------- */
+
+label {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+input,
+textarea,
+select {
+  color: var(--color-ink);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+input,
+select {
+  min-height: 48px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-blue-dark);
+  box-shadow: 0 0 0 3px var(--color-blue);
+  outline: none;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background: var(--color-surface-soft);
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------
+   6. Search
+   ---------------------------------------------------------- */
+
+.global-search {
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.global-search:focus-within {
+  border-color: var(--color-blue-dark);
+  box-shadow: 0 3px 0 var(--color-blue-dark);
+}
+
+.global-search input {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.global-search button {
+  color: var(--color-ink);
+  background: var(--color-blue);
+
+  border: var(--border-default);
+  border-radius: var(--radius-xs);
+
+  box-shadow: var(--shadow-sm);
+
+  font-weight: var(--font-weight-bold);
+
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .global-search button:hover {
+    background: var(--color-blue-hover);
+  }
+}
+
+.global-search button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------
+   7. Cards and surfaces
+   ---------------------------------------------------------- */
+
+.list-card,
+.detail-hero,
+.auth-card,
+.editor-panel,
+.player-card {
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-md);
+}
+
+.empty-panel {
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list-card:hover {
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+}
+
+/* ----------------------------------------------------------
+   8. Labels and indicators
+   ---------------------------------------------------------- */
+
+.eyebrow {
+  color: var(--color-blue-dark);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+.visibility-badge {
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-xs);
+
+  font-weight: var(--font-weight-bold);
+}
+
+.visibility-badge.public {
+  color: var(--color-ink);
+  background: var(--color-green);
+}
+
+.visibility-badge.private {
+  color: var(--color-ink);
+  background: var(--color-surface-soft);
+}
+
+.step-number {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.question-index {
+  color: var(--color-ink);
+  background: var(--color-blue);
+  border: 1px solid var(--color-ink);
+}
+
+/* ----------------------------------------------------------
+   9. Feedback and notifications
+   ---------------------------------------------------------- */
+
+.notice {
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.notice-error {
+  color: var(--color-red-dark);
+  background: #ffe4e1;
+  border-color: var(--color-red-dark);
+}
+
+.notice-success {
+  color: var(--color-green-dark);
+  background: #e0f5dd;
+  border-color: var(--color-green-dark);
+}
+
+.notice-session {
+  color: var(--color-ink);
+  background: var(--color-blue);
+  border-color: var(--color-ink);
+}
+
+/* ----------------------------------------------------------
+   10. Progress bars
+   ---------------------------------------------------------- */
+
+.progress-track {
+  height: 14px;
+
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-xs);
+
+  overflow: hidden;
+}
+
+.progress-track span {
+  background: var(--color-green);
+  border-radius: 0;
+}
+
+.mini-progress {
+  height: 6px;
+  background: var(--color-surface-soft);
+}
+
+.mini-progress span {
+  background: var(--color-green);
+}
+
+.question-position {
+  color: var(--color-blue-dark);
+}
+
+/* Game action */
+
+.play-button {
+  --button-background: var(--color-green);
+  --button-hover: var(--color-green-hover);
+
+  font-size: 1.05rem;
+}
+
+/* ----------------------------------------------------------
+   11. Loading states
+   ---------------------------------------------------------- */
+
+.spinner {
+  border-color: var(--color-divider);
+  border-top-color: var(--color-ink);
+}
+
+/* ----------------------------------------------------------
+   12. Links
+   ---------------------------------------------------------- */
+
+.auth-switch a {
+  color: var(--color-blue-dark);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .user-link:hover {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+  }
+}
+
+/* ----------------------------------------------------------
+   13. Existing navigation compatibility
+
+   Temporary styles until the navigation is redesigned.
+   ---------------------------------------------------------- */
+
+.site-header {
+  background: var(--color-surface);
+
+  border-bottom: var(--border-default);
+
+  backdrop-filter: none;
+}
+
+.brand {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.brand-mark {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.mobile-nav {
+  background: var(--color-surface);
+
+  border-top: var(--border-default);
+
+  backdrop-filter: none;
+}
+
+.mobile-nav a {
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.mobile-nav a.router-link-active {
+  color: var(--color-ink);
+  background: var(--color-blue);
+  border-color: var(--color-ink);
+}
+
+.user-pill {
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+/* ----------------------------------------------------------
+   14. Existing pages compatibility
+
+   Remove these rules progressively as pages are redesigned.
+   ---------------------------------------------------------- */
+
+.auth-page {
+  background: transparent;
+}
+
+.profile-hero {
+  color: var(--color-ink);
+  background: var(--color-blue);
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-md);
+}
+
+.avatar,
+.avatar-small {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.profile-hero .eyebrow,
+.profile-hero p,
+.profile-stats span {
+  color: var(--color-muted);
+}
+
+.profile-stats strong {
+  color: var(--color-ink);
+}
+
+.question-list li {
+  border-bottom-color: var(--color-divider);
+}
+
+.question-add-form {
+  background: var(--color-surface-soft);
+}
+
+.danger-zone {
+  background: #ffe4e1;
+
+  border: 2px solid var(--color-red-dark);
+  border-radius: var(--radius-md);
+}
+
+/* ----------------------------------------------------------
+   15. Reduced motion
+   ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
