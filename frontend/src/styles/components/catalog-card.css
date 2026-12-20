@@ -1,0 +1,322 @@
+
+/* ==========================================================
+   CATALOG LIST CARDS
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Shared styles
+   ---------------------------------------------------------- */
+
+.catalog-card {
+  --catalog-color: var(--color-blue);
+
+  position: relative;
+
+  min-width: 0;
+
+  color: var(--color-ink);
+  text-decoration: none;
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-md);
+
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* ----------------------------------------------------------
+   2. Colors
+   ---------------------------------------------------------- */
+
+.catalog-card[data-color="blue"] {
+  --catalog-color: var(--color-blue);
+}
+
+.catalog-card[data-color="green"] {
+  --catalog-color: var(--color-green);
+}
+
+.catalog-card[data-color="yellow"] {
+  --catalog-color: var(--color-yellow);
+}
+
+.catalog-card[data-color="red"] {
+  --catalog-color: var(--color-red);
+}
+
+.catalog-card[data-color="purple"] {
+  --catalog-color: var(--color-purple);
+}
+
+.catalog-card[data-color="orange"] {
+  --catalog-color: var(--color-orange, #f7b981);
+}
+
+/* ----------------------------------------------------------
+   3. Shared content
+   ---------------------------------------------------------- */
+
+.catalog-card-info {
+  min-width: 0;
+}
+
+.catalog-card-title {
+  margin: 0;
+
+  color: var(--color-ink);
+
+  font-family: var(--font-heading);
+  font-weight: 600;
+
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+
+  overflow-wrap: anywhere;
+}
+
+.catalog-card-icon,
+.catalog-card-arrow {
+  display: block;
+  flex-shrink: 0;
+
+  stroke-width: 2.2;
+}
+
+/* ----------------------------------------------------------
+   4. Official cards
+   ---------------------------------------------------------- */
+
+.catalog-card-official {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-height: 148px;
+
+  padding: var(--space-3);
+
+  gap: var(--space-4);
+
+  background: var(--catalog-color);
+}
+
+.catalog-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: var(--space-2);
+}
+
+.catalog-card-official .catalog-card-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.catalog-card-official .catalog-card-arrow {
+  width: 19px;
+  height: 19px;
+}
+
+.catalog-card-official .catalog-card-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+.catalog-card-official .catalog-card-title {
+  font-size: clamp(
+    1.2rem,
+    5vw,
+    1.45rem
+  );
+}
+
+.catalog-card-count {
+  color: var(--color-ink);
+
+  font-size: 0.79rem;
+  font-weight: var(--font-weight-semibold);
+
+  line-height: 1.3;
+}
+
+/* ----------------------------------------------------------
+   5. Community cards
+   ---------------------------------------------------------- */
+
+.catalog-card-community {
+  display: grid;
+
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  min-height: 80px;
+
+  padding: var(--space-3);
+
+  gap: var(--space-3);
+
+  background: var(--color-surface);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-card-icon-box {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: var(--color-ink);
+  background: var(--catalog-color);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.catalog-card-community .catalog-card-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.catalog-card-community .catalog-card-title {
+  font-size: 1.15rem;
+}
+
+.catalog-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  margin-top: 5px;
+
+  gap: 3px 6px;
+
+  color: var(--color-muted);
+
+  font-size: 0.76rem;
+  font-weight: var(--font-weight-semibold);
+
+  line-height: 1.35;
+}
+
+.catalog-card-community .catalog-card-arrow {
+  width: 20px;
+  height: 20px;
+
+  color: var(--color-muted);
+}
+
+/* ----------------------------------------------------------
+   6. Interactions
+   ---------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .catalog-card-official:hover {
+    transform: translateY(-2px);
+
+    box-shadow: var(--shadow-lg);
+  }
+
+  .catalog-card-community:hover {
+    transform: translateY(-1px);
+
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.catalog-card.catalog-card-official:active,
+.catalog-card.catalog-card-community:active {
+  transform: translateY(3px);
+
+  box-shadow: 0 1px 0 var(--color-ink);
+}
+
+/* ----------------------------------------------------------
+   7. Small mobile screens
+   ---------------------------------------------------------- */
+
+@media (max-width: 360px) {
+  .catalog-card-official {
+    min-height: 136px;
+
+    padding: var(--space-3);
+  }
+
+  .catalog-card-official .catalog-card-title {
+    font-size: 1.2rem;
+  }
+
+  .catalog-card-official .catalog-card-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .catalog-card-count {
+    font-size: 0.72rem;
+  }
+
+  .catalog-card-community {
+    gap: var(--space-2);
+  }
+}
+
+/* ----------------------------------------------------------
+   8. Tablet
+   ---------------------------------------------------------- */
+
+@media (min-width: 640px) {
+  .catalog-card-official {
+    min-height: 172px;
+
+    padding: var(--space-4);
+  }
+
+  .catalog-card-official .catalog-card-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .catalog-card-official .catalog-card-title {
+    font-size: 1.45rem;
+  }
+
+  .catalog-card-count {
+    font-size: 0.85rem;
+  }
+}
+
+/* ----------------------------------------------------------
+   9. Desktop
+   ---------------------------------------------------------- */
+
+@media (min-width: 1000px) {
+  .catalog-card-official {
+    min-height: 190px;
+
+    padding: var(--space-5);
+  }
+
+  .catalog-card-official .catalog-card-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .catalog-card-official .catalog-card-title {
+    font-size: 1.65rem;
+  }
+
+  .catalog-card-community {
+    min-height: 88px;
+  }
+}
