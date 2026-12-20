@@ -4,18 +4,16 @@
   <rect x="3" y="2" width="58" height="56" rx="13" fill="#f8cc62" stroke="#25282e" stroke-width="3"></rect>
 
   <g fill="none" stroke="#25282e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M29 9V16"></path>
+    <path d="M32 9V16"></path>
 
-    <circle cx="29" cy="33" r="17" fill="#ffffff"></circle>
+    <circle cx="32" cy="33" r="17" fill="#ffffff"></circle>
 
-    <ellipse cx="29" cy="33" rx="8" ry="17"></ellipse>
+    <ellipse cx="32" cy="33" rx="8" ry="17"></ellipse>
 
-    <path d="M12 33H46"></path>
+    <path d="M15 33H49"></path>
 
-    <path d="M16 22Q29 28 42 22"></path>
+    <path d="M19 22Q32 28 45 22"></path>
 
-    <path d="M16 44Q29 38 42 44"></path>
-
-    <path d="M49 10V20M44 15H54"></path>
+    <path d="M19 44Q32 38 45 44"></path>
   </g>
 </svg>
