@@ -1,77 +1,238 @@
 <script setup lang="ts">
-import { ref } from "vue"
-import { useRoute, useRouter } from "vue-router"
+import {
+  computed,
+  ref,
+} from "vue"
+
+import {
+  useRoute,
+  useRouter,
+} from "vue-router"
+
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+} from "lucide-vue-next"
 
 import ErrorNotice from "@/components/ErrorNotice.vue"
+
 import { useAuthStore } from "@/stores/auth"
+
 import { apiErrorMessage } from "@/utils/errors"
 
-const email = ref("")
-const password = ref("")
-const loading = ref(false)
-const error = ref("")
+import "../styles/pages/final-pages.css"
+
+
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
+
+const email = ref("")
+const password = ref("")
+
+const showPassword = ref(false)
+
+const loading = ref(false)
+const error = ref("")
+
+
+const redirectTo = computed(() => {
+  const target = route.query.redirect
+
+  if (
+    typeof target === "string" &&
+    target.startsWith("/") &&
+    !target.startsWith("//") &&
+    !target.includes("\\")
+  ) {
+    return target
+  }
+
+  return "/profil"
+})
+
+
 async function submit() {
+  if (loading.value) return
+
   loading.value = true
   error.value = ""
+
   try {
-    await auth.login(email.value, password.value)
-    const redirect =
-      typeof route.query.redirect === "string" ? route.query.redirect : "/"
-    await router.push(redirect)
+    await auth.login(
+      email.value.trim(),
+      password.value,
+    )
+
+    await router.replace(
+      redirectTo.value,
+    )
+
   } catch (requestError) {
     error.value = apiErrorMessage(
       requestError,
       "Adresse e-mail ou mot de passe incorrect.",
     )
+
   } finally {
     loading.value = false
   }
 }
 </script>
 
+
 <template>
-  <div class="auth-page">
-    <section class="auth-card">
-      <span class="eyebrow">Bon retour</span>
-      <h1>Connexion</h1>
-      <p>Retrouve tes listes, tes abonnements et ta progression.</p>
+  <div class="container df-auth-page">
 
-      <ErrorNotice v-if="error" :message="error" />
+    <section class="df-auth-card">
 
-      <form class="form-stack" @submit.prevent="submit">
-        <label>
+      <!-- Heading -->
+
+      <header class="df-auth-heading">
+
+        <img
+          class="df-auth-logo"
+          src="/dancefloor.svg"
+          alt=""
+          width="72"
+          height="72"
+        />
+
+        <h1>Connexion</h1>
+
+      </header>
+
+
+      <ErrorNotice
+        v-if="error"
+        :message="error"
+      />
+
+
+      <!-- Form -->
+
+      <form
+        class="df-auth-form"
+        @submit.prevent="submit"
+      >
+
+        <label class="df-auth-field">
+
           Adresse e-mail
+
           <input
             v-model="email"
             type="email"
             autocomplete="email"
-            required
             placeholder="toi@exemple.fr"
-          />
-        </label>
-        <label>
-          Mot de passe
-          <input
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
             required
-            placeholder="••••••••••••"
+            :disabled="loading"
           />
+
         </label>
-        <button class="button button-primary button-full" :disabled="loading">
-          {{ loading ? "Connexion…" : "Se connecter" }}
+
+
+        <label class="df-auth-field">
+
+          Mot de passe
+
+          <span class="df-password-field">
+
+            <input
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="Ton mot de passe"
+              required
+              :disabled="loading"
+            />
+
+            <button
+              type="button"
+              class="df-password-toggle"
+              :aria-label="
+                showPassword
+                  ? 'Masquer le mot de passe'
+                  : 'Afficher le mot de passe'
+              "
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
+
+              <EyeOff
+                v-if="showPassword"
+                :size="20"
+                aria-hidden="true"
+              />
+
+              <Eye
+                v-else
+                :size="20"
+                aria-hidden="true"
+              />
+
+            </button>
+
+          </span>
+
+        </label>
+
+
+        <button
+          type="submit"
+          class="button button-primary button-full"
+          :disabled="loading"
+        >
+          {{
+            loading
+              ? "Connexion…"
+              : "Se connecter"
+          }}
         </button>
+
       </form>
 
-      <p class="auth-switch">
-        Pas encore de compte ?
-        <RouterLink :to="{ name: 'register' }">Créer un compte</RouterLink>
-      </p>
+
+      <!-- Register -->
+
+      <div class="df-auth-switch">
+
+        <p>Pas encore de compte ?</p>
+
+        <RouterLink
+          class="button button-ghost button-full"
+          :to="{
+            name: 'register',
+            query: {
+              redirect: redirectTo,
+            },
+          }"
+        >
+          Créer un compte
+        </RouterLink>
+
+      </div>
+
+
+      <!-- Guest -->
+
+      <RouterLink
+        class="df-auth-guest"
+        :to="{ name: 'home' }"
+      >
+
+        <ArrowLeft
+          :size="17"
+          aria-hidden="true"
+        />
+
+        Jouer sans compte
+
+      </RouterLink>
+
     </section>
+
   </div>
 </template>

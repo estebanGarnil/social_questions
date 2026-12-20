@@ -1,156 +1,420 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue"
-import { useRoute, useRouter } from "vue-router"
+import {
+  computed,
+  ref,
+  watch,
+} from "vue"
+
+import {
+  useRoute,
+  useRouter,
+} from "vue-router"
+
+import {
+  ChevronRight,
+  Layers,
+  Search,
+  Users,
+  X,
+} from "lucide-vue-next"
 
 import { api } from "@/api/http"
+
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import ListCard from "@/components/ListCard.vue"
 import LoadingState from "@/components/LoadingState.vue"
-import SearchBar from "@/components/SearchBar.vue"
-import UserLink from "@/components/UserLink.vue"
-import { useAuthStore } from "@/stores/auth"
-import type { GlobalSearchResults, UserProfile } from "@/types"
+
+import type {
+  GlobalSearchResults,
+} from "@/types"
+
 import { apiErrorMessage } from "@/utils/errors"
+
+import "../styles/pages/final-pages.css"
+
 
 const route = useRoute()
 const router = useRouter()
-const auth = useAuthStore()
-const results = ref<GlobalSearchResults | null>(null)
+
+
+type SearchTab = "lists" | "users"
+
+const activeTab = ref<SearchTab>("lists")
+
+const results = ref<GlobalSearchResults | null>(
+  null,
+)
+
 const loading = ref(false)
 const error = ref("")
-let searchTimer: ReturnType<typeof setTimeout> | undefined
 
-const query = computed(() => String(route.query.q ?? "").trim())
+const retryIndex = ref(0)
 
-async function loadResults() {
-  if (query.value.length < 2) {
-    results.value = null
-    loading.value = false
-    return
-  }
 
-  loading.value = true
-  error.value = ""
-  try {
-    const response = await api.get<GlobalSearchResults>("/discovery/search/", {
-      params: { q: query.value },
-    })
-    results.value = response.data
-  } catch (requestError) {
-    error.value = apiErrorMessage(
-      requestError,
-      "La recherche est indisponible pour le moment.",
-    )
-  } finally {
-    loading.value = false
-  }
+const query = computed(() => {
+  return typeof route.query.q === "string"
+    ? route.query.q.trim()
+    : ""
+})
+
+const searchInput = ref(query.value)
+
+
+async function submitSearch() {
+  const value = searchInput.value.trim()
+
+  await router.push({
+    name: "search",
+    query: value
+      ? { q: value }
+      : {},
+  })
 }
 
-async function toggleFollow(user: UserProfile) {
-  if (!auth.isAuthenticated) {
-    await router.push({
-      name: "login",
-      query: { redirect: route.fullPath },
-    })
-    return
-  }
 
-  const response = user.is_following
-    ? await api.delete<UserProfile>(`/users/${user.id}/follow/`)
-    : await api.post<UserProfile>(`/users/${user.id}/follow/`)
-  Object.assign(user, response.data)
-  await auth.fetchMe()
+async function clearSearch() {
+  searchInput.value = ""
+
+  await router.replace({
+    name: "search",
+  })
 }
+
 
 watch(
   query,
-  () => {
-    if (searchTimer) clearTimeout(searchTimer)
-    searchTimer = setTimeout(loadResults, 220)
+  (value) => {
+    searchInput.value = value
   },
-  { immediate: true },
 )
 
-onBeforeUnmount(() => {
-  if (searchTimer) clearTimeout(searchTimer)
-})
+
+watch(
+  [query, retryIndex],
+  async ([value], _, onCleanup) => {
+
+    const controller = new AbortController()
+
+    onCleanup(() => {
+      controller.abort()
+    })
+
+    results.value = null
+    error.value = ""
+
+    if (value.length < 2) {
+      loading.value = false
+      return
+    }
+
+    loading.value = true
+
+    try {
+      const response = await api.get<GlobalSearchResults>(
+        "/discovery/search/",
+        {
+          params: {
+            q: value,
+          },
+
+          signal: controller.signal,
+        },
+      )
+
+      if (!controller.signal.aborted) {
+        results.value = response.data
+      }
+
+    } catch (requestError) {
+      if (!controller.signal.aborted) {
+        error.value = apiErrorMessage(
+          requestError,
+          "Impossible de charger les résultats.",
+        )
+      }
+
+    } finally {
+      if (!controller.signal.aborted) {
+        loading.value = false
+      }
+    }
+  },
+  {
+    immediate: true,
+  },
+)
 </script>
 
+
 <template>
-  <div class="container search-page">
-    <section class="search-hero">
-      <span class="eyebrow">Recherche globale</span>
-      <h1>Trouve ta prochaine partie.</h1>
-      <p>Recherche une liste publique, tes listes accessibles ou un joueur.</p>
-      <SearchBar placeholder="Nom d’une liste, thème ou joueur…" />
-    </section>
+  <div class="container df-page">
 
-    <p v-if="query.length === 1" class="search-hint">
-      Saisis au moins deux caractères.
-    </p>
-    <LoadingState v-else-if="loading" />
-    <ErrorNotice v-else-if="error" :message="error" />
+    <h1 class="df-page-title">
+      Rechercher
+    </h1>
 
-    <div v-else-if="results" class="search-results-stack">
-      <section class="search-result-section">
-        <div class="section-heading compact">
-          <div>
-            <span class="eyebrow">Listes</span>
-            <h2>{{ results.lists.length }} résultat(s)</h2>
-          </div>
-        </div>
-        <div v-if="results.lists.length" class="card-grid">
+
+    <!-- Search -->
+
+    <form
+      class="df-search-form"
+      role="search"
+      @submit.prevent="submitSearch"
+    >
+
+      <Search
+        class="df-search-icon"
+        :size="22"
+        aria-hidden="true"
+      />
+
+
+      <input
+        v-model="searchInput"
+        type="search"
+        placeholder="Une liste, un thème, un joueur…"
+        aria-label="Rechercher une liste ou un utilisateur"
+      />
+
+
+      <button
+        v-if="searchInput"
+        type="button"
+        class="df-search-clear"
+        aria-label="Effacer la recherche"
+        @click="clearSearch"
+      >
+        <X :size="20" />
+      </button>
+
+
+      <button
+        type="submit"
+        class="button button-primary df-search-submit"
+        aria-label="Rechercher"
+      >
+
+        <Search
+          :size="20"
+          aria-hidden="true"
+        />
+
+        <span>Rechercher</span>
+
+      </button>
+
+    </form>
+
+
+    <!-- Tabs -->
+
+    <nav
+      class="df-search-tabs"
+      aria-label="Type de résultats"
+    >
+
+      <button
+        type="button"
+        class="df-tab"
+        :class="{
+          'is-active': activeTab === 'lists',
+        }"
+        :aria-pressed="activeTab === 'lists'"
+        @click="activeTab = 'lists'"
+      >
+
+        <Layers
+          :size="20"
+          aria-hidden="true"
+        />
+
+        Listes
+
+        <span v-if="results">
+          ({{ results.lists.length }})
+        </span>
+
+      </button>
+
+
+      <button
+        type="button"
+        class="df-tab"
+        :class="{
+          'is-active': activeTab === 'users',
+        }"
+        :aria-pressed="activeTab === 'users'"
+        @click="activeTab = 'users'"
+      >
+
+        <Users
+          :size="20"
+          aria-hidden="true"
+        />
+
+        Utilisateurs
+
+        <span v-if="results">
+          ({{ results.users.length }})
+        </span>
+
+      </button>
+
+    </nav>
+
+
+    <!-- Loading -->
+
+    <LoadingState v-if="loading" />
+
+
+    <!-- Error -->
+
+    <div
+      v-else-if="error"
+      class="df-feedback"
+    >
+
+      <ErrorNotice :message="error" />
+
+      <button
+        class="button button-ghost"
+        type="button"
+        @click="retryIndex++"
+      >
+        Réessayer
+      </button>
+
+    </div>
+
+
+    <!-- Results -->
+
+    <template v-else-if="results">
+
+      <!-- Lists -->
+
+      <section
+        v-if="activeTab === 'lists'"
+        aria-label="Listes trouvées"
+      >
+
+        <div
+          v-if="results.lists.length"
+          class="df-results-grid"
+        >
+
           <ListCard
             v-for="item in results.lists"
             :key="item.id"
             :item="item"
           />
+
         </div>
-        <div v-else class="empty-panel">
-          Aucune liste ne correspond à « {{ results.query }} ».
+
+
+        <div
+          v-else
+          class="df-empty"
+        >
+
+          <Layers
+            :size="30"
+            aria-hidden="true"
+          />
+
+          <p>
+            Aucune liste trouvée pour
+            « {{ results.query }} ».
+          </p>
+
         </div>
+
       </section>
 
-      <section class="search-result-section">
-        <div class="section-heading compact">
-          <div>
-            <span class="eyebrow">Joueurs</span>
-            <h2>{{ results.users.length }} résultat(s)</h2>
-          </div>
-        </div>
-        <div v-if="results.users.length" class="player-grid">
-          <article
+
+      <!-- Users -->
+
+      <section
+        v-else
+        aria-label="Utilisateurs trouvés"
+      >
+
+        <div
+          v-if="results.users.length"
+          class="df-results-grid"
+        >
+
+          <RouterLink
             v-for="user in results.users"
             :key="user.id"
-            class="player-card"
+            class="df-user-card"
+            :to="{
+              name: 'user-profile',
+              params: { id: user.id },
+            }"
           >
-            <div class="avatar avatar-small">
-              {{ user.display_name.charAt(0).toUpperCase() }}
-            </div>
-            <div>
-              <UserLink :user="user">
-                <strong>{{ user.display_name }}</strong>
-              </UserLink>
-              <span>{{ user.follower_count }} abonnés</span>
-            </div>
-            <button
-              class="button button-secondary button-small"
-              @click="toggleFollow(user)"
-            >
+
+            <div class="df-user-avatar">
+
               {{
-                auth.isAuthenticated
-                  ? user.is_following
-                    ? "Suivi"
-                    : "Suivre"
-                  : "Connexion"
+                user.display_name
+                  .charAt(0)
+                  .toUpperCase() || "?"
               }}
-            </button>
-          </article>
+
+            </div>
+
+
+            <div class="df-user-identity">
+
+              <h3>
+                {{ user.display_name }}
+              </h3>
+
+            </div>
+
+
+            <ChevronRight
+              :size="22"
+              aria-hidden="true"
+            />
+
+          </RouterLink>
+
         </div>
-        <div v-else class="empty-panel">
-          Aucun joueur ne correspond à « {{ results.query }} ».
+
+
+        <div
+          v-else
+          class="df-empty"
+        >
+
+          <Users
+            :size="30"
+            aria-hidden="true"
+          />
+
+          <p>
+            Aucun utilisateur trouvé pour
+            « {{ results.query }} ».
+          </p>
+
         </div>
+
       </section>
-    </div>
+
+    </template>
+
+
+    <!-- Short query -->
+
+    <p
+      v-else-if="query.length === 1"
+      class="df-search-hint"
+    >
+      Saisis au moins deux caractères.
+    </p>
+
   </div>
 </template>
