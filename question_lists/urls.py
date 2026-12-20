@@ -2,6 +2,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .bulk_questions import BulkQuestionView
 from .catalog import CatalogView
 from .game import GameView
 
@@ -52,6 +53,11 @@ urlpatterns = [
         "lists/<uuid:list_id>/play/",
         GameView.as_view(),
         name="list-game",
+    ),
+    path(
+        "lists/<uuid:list_id>/questions/bulk/",
+        BulkQuestionView.as_view(),
+        name="question-bulk",
     ),
     path(
         "lists/<uuid:list_id>/questions/",

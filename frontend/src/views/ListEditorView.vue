@@ -1,49 +1,287 @@
+
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue"
+import {
+  computed,
+  reactive,
+  ref,
+  watch,
+} from "vue"
+
 import { useRoute, useRouter } from "vue-router"
 
+import {
+  ArrowLeft,
+  ImagePlus,
+  Pencil,
+  Play,
+  Plus,
+  Search,
+  Settings,
+  Trash2,
+  Users,
+} from "lucide-vue-next"
+
 import { api } from "@/api/http"
+
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
-import UserLink from "@/components/UserLink.vue"
+
 import { useAuthStore } from "@/stores/auth"
+
 import type {
   Collaboration,
   PaginatedResponse,
   Question,
   QuestionList,
 } from "@/types"
-import { unwrapResults } from "@/types"
+
 import { apiErrorMessage } from "@/utils/errors"
+
+import "../styles/pages/list-editor.css"
+
+
+type EditorTab =
+  | "questions"
+  | "settings"
+  | "collaborators"
+
+type AddMode =
+  | "single"
+  | "bulk"
+
+type CollaborationRole =
+  | "contributor"
+  | "administrator"
+
+
+interface BulkQuestionResponse {
+  added_count: number
+  skipped_count: number
+  questions: Question[]
+}
+
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+
 const item = ref<QuestionList | null>(null)
+
 const questions = ref<Question[]>([])
 const collaborations = ref<Collaboration[]>([])
-const questionDrafts = reactive<Record<string, string>>({})
+
+const loading = ref(false)
+const busy = ref(false)
+
+const loadError = ref("")
+const actionError = ref("")
+const success = ref("")
+
+const activeTab = ref<EditorTab>("questions")
+const addMode = ref<AddMode>("single")
+
+let requestVersion = 0
+
+
+/* ----------------------------------------------------------
+   List information
+   ---------------------------------------------------------- */
+
 const listForm = reactive({
   name: "",
   description: "",
   visibility: "private" as "public" | "private",
 })
+
+const isNew = computed(() => {
+  return route.name === "list-create"
+})
+
+const listId = computed(() => {
+  return String(route.params.id ?? "")
+})
+
+const canAdminister = computed(() => {
+  return [
+    "owner",
+    "administrator",
+  ].includes(
+    item.value?.current_user_role ?? "",
+  )
+})
+
+const canContribute = computed(() => {
+  return [
+    "owner",
+    "administrator",
+    "contributor",
+  ].includes(
+    item.value?.current_user_role ?? "",
+  )
+})
+
+const isOwner = computed(() => {
+  return item.value?.current_user_role === "owner"
+})
+
+
+/* ----------------------------------------------------------
+   Adding questions
+   ---------------------------------------------------------- */
+
 const newQuestion = ref("")
+
 const newQuestionImage = ref<File | null>(null)
+
+const newImageInput = ref<HTMLInputElement | null>(
+  null,
+)
+
+const bulkText = ref("")
+
+const bulkQuestions = computed(() => {
+  return bulkText.value
+    .split(/\r?\n/)
+    .map((text) => text.trim())
+    .filter(Boolean)
+})
+
+const validBulkInput = computed(() => {
+  return (
+    bulkQuestions.value.length > 0 &&
+    bulkQuestions.value.length <= 200 &&
+    bulkQuestions.value.every(
+      (text) => text.length <= 4000,
+    )
+  )
+})
+
+
+/* ----------------------------------------------------------
+   Editing questions
+   ---------------------------------------------------------- */
+
+const editingId = ref<string | null>(null)
+
+const editText = ref("")
+const editImage = ref<File | null>(null)
+const removeEditImage = ref(false)
+
+const questionSearch = ref("")
+const visibleCount = ref(30)
+
+const filteredQuestions = computed(() => {
+  const search = questionSearch.value
+    .trim()
+    .toLowerCase()
+
+  return questions.value
+    .filter((question) => {
+      return (
+        !search ||
+        question.text
+          .toLowerCase()
+          .includes(search)
+      )
+    })
+    .reverse()
+})
+
+const displayedQuestions = computed(() => {
+  return filteredQuestions.value.slice(
+    0,
+    visibleCount.value,
+  )
+})
+
+watch(questionSearch, () => {
+  visibleCount.value = 30
+})
+
+
+/* ----------------------------------------------------------
+   Collaborators
+   ---------------------------------------------------------- */
+
 const collaboratorForm = reactive({
   email: "",
-  role: "contributor" as "contributor" | "administrator",
+  role: "contributor" as CollaborationRole,
 })
-const loading = ref(false)
-const saving = ref(false)
-const error = ref("")
-const success = ref("")
 
-const isNew = computed(() => !route.params.id)
-const listId = computed(() => String(route.params.id ?? item.value?.id ?? ""))
-const canAdminister = computed(() =>
-  ["owner", "administrator"].includes(item.value?.current_user_role ?? ""),
-)
+function roleLabel(role: CollaborationRole) {
+  return role === "administrator"
+    ? "Administrateur"
+    : "Contributeur"
+}
+
+
+/* ----------------------------------------------------------
+   Shared helpers
+   ---------------------------------------------------------- */
+
+function clearFeedback() {
+  actionError.value = ""
+  success.value = ""
+}
+
+async function runAction(
+  action: () => Promise<void>,
+  fallback: string,
+) {
+  if (busy.value) return
+
+  busy.value = true
+
+  clearFeedback()
+
+  try {
+    await action()
+
+  } catch (requestError) {
+    actionError.value = apiErrorMessage(
+      requestError,
+      fallback,
+    )
+
+  } finally {
+    busy.value = false
+  }
+}
+
+async function fetchAll<T>(
+  url: string,
+): Promise<T[]> {
+  const results: T[] = []
+
+  let page = 1
+
+  while (true) {
+    const response = await api.get<
+      PaginatedResponse<T> | T[]
+    >(
+      url,
+      {
+        params: {
+          page,
+        },
+      },
+    )
+
+    const data = response.data
+
+    if (Array.isArray(data)) {
+      return [...results, ...data]
+    }
+
+    results.push(...data.results)
+
+    if (!data.next || !data.results.length) {
+      return results
+    }
+
+    page++
+  }
+}
 
 function syncListForm(list: QuestionList) {
   listForm.name = list.name
@@ -51,353 +289,1435 @@ function syncListForm(list: QuestionList) {
   listForm.visibility = list.visibility
 }
 
-async function loadRelatedData() {
-  if (!listId.value) return
-  const [questionsResponse, collaborationsResponse] = await Promise.all([
-    api.get<PaginatedResponse<Question> | Question[]>(
-      `/lists/${listId.value}/questions/`,
-    ),
-    api.get<PaginatedResponse<Collaboration> | Collaboration[]>(
-      `/lists/${listId.value}/collaborators/`,
-    ),
-  ])
-  questions.value = unwrapResults(questionsResponse.data)
-  collaborations.value = unwrapResults(collaborationsResponse.data)
-  questions.value.forEach((question) => {
-    questionDrafts[question.id] = question.text
-  })
+function resetListForm() {
+  listForm.name = ""
+  listForm.description = ""
+  listForm.visibility = "private"
 }
 
-async function load() {
-  if (isNew.value) return
-  loading.value = true
+function switchTab(tab: EditorTab) {
+  activeTab.value = tab
+
+  clearFeedback()
+  cancelQuestionEdit()
+}
+
+function getSelectedFile(event: Event) {
+  const input = event.target as HTMLInputElement
+
+  return input.files?.[0] ?? null
+}
+
+function selectNewImage(event: Event) {
+  newQuestionImage.value = getSelectedFile(event)
+}
+
+function selectEditImage(event: Event) {
+  editImage.value = getSelectedFile(event)
+
+  if (editImage.value) {
+    removeEditImage.value = false
+  }
+}
+
+function resetNewQuestion() {
+  newQuestion.value = ""
+  newQuestionImage.value = null
+
+  if (newImageInput.value) {
+    newImageInput.value.value = ""
+  }
+}
+
+function syncQuestionCount() {
+  if (item.value) {
+    item.value.question_count = questions.value.length
+  }
+}
+
+
+/* ----------------------------------------------------------
+   Loading
+   ---------------------------------------------------------- */
+
+async function loadEditor() {
+  const version = ++requestVersion
+
+  loading.value = !isNew.value
+
+  loadError.value = ""
+
+  clearFeedback()
+
+  item.value = null
+  questions.value = []
+  collaborations.value = []
+
+  activeTab.value = "questions"
+  addMode.value = "single"
+
+  questionSearch.value = ""
+  visibleCount.value = 30
+
+  bulkText.value = ""
+
+  collaboratorForm.email = ""
+  collaboratorForm.role = "contributor"
+
+  resetNewQuestion()
+  cancelQuestionEdit()
+  resetListForm()
+
+  if (isNew.value) {
+    return
+  }
+
+  const id = listId.value
+
+  if (!id) {
+    loading.value = false
+    return
+  }
+
   try {
-    const response = await api.get<QuestionList>(`/lists/${listId.value}/`)
-    item.value = response.data
-    syncListForm(response.data)
-    await loadRelatedData()
+    const response = await api.get<QuestionList>(
+      `/lists/${id}/`,
+    )
+
+    if (version !== requestVersion) return
+
+    const list = response.data
+
+    const role = list.current_user_role
+
+    if (
+      role !== "owner" &&
+      role !== "administrator" &&
+      role !== "contributor"
+    ) {
+      loadError.value = (
+        "Tu n'as pas les droits nécessaires "
+        + "pour modifier cette liste."
+      )
+
+      return
+    }
+
+    const [loadedQuestions, loadedCollaborators] =
+      await Promise.all([
+        fetchAll<Question>(
+          `/lists/${id}/questions/`,
+        ),
+
+        role === "owner" || role === "administrator"
+          ? fetchAll<Collaboration>(
+              `/lists/${id}/collaborators/`,
+            )
+          : Promise.resolve([] as Collaboration[]),
+      ])
+
+    if (version !== requestVersion) return
+
+    item.value = list
+
+    syncListForm(list)
+
+    questions.value = loadedQuestions
+    collaborations.value = loadedCollaborators
+
+    syncQuestionCount()
+
   } catch (requestError) {
-    error.value = apiErrorMessage(
+    if (version !== requestVersion) return
+
+    loadError.value = apiErrorMessage(
       requestError,
       "Impossible de charger cette liste.",
     )
+
   } finally {
-    loading.value = false
+    if (version === requestVersion) {
+      loading.value = false
+    }
   }
 }
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (
+      route.name === "list-create" ||
+      route.name === "list-edit"
+    ) {
+      void loadEditor()
+    }
+  },
+  {
+    immediate: true,
+  },
+)
+
+
+/* ----------------------------------------------------------
+   Save list information
+   ---------------------------------------------------------- */
 
 async function saveList() {
-  saving.value = true
-  error.value = ""
-  success.value = ""
-  try {
-    if (isNew.value) {
-      const response = await api.post<QuestionList>("/lists/", listForm)
-      item.value = response.data
-      success.value = "La liste est créée. Tu peux maintenant ajouter des questions."
-      await router.replace({
-        name: "list-edit",
-        params: { id: response.data.id },
-      })
-      await loadRelatedData()
-    } else {
-      const response = await api.patch<QuestionList>(
-        `/lists/${listId.value}/`,
-        listForm,
-      )
-      item.value = response.data
-      success.value = "Les informations de la liste sont enregistrées."
-    }
-  } catch (requestError) {
-    error.value = apiErrorMessage(
-      requestError,
-      "Impossible d’enregistrer la liste.",
-    )
-  } finally {
-    saving.value = false
+  const payload = {
+    name: listForm.name.trim(),
+    description: listForm.description.trim(),
+    visibility: listForm.visibility,
   }
+
+  if (!payload.name) return
+
+  if (!isNew.value && !canAdminister.value) {
+    return
+  }
+
+  await runAction(
+    async () => {
+      if (isNew.value) {
+        const response = await api.post<QuestionList>(
+          "/lists/",
+          payload,
+        )
+
+        await router.replace({
+          name: "list-edit",
+
+          params: {
+            id: response.data.id,
+          },
+        })
+
+      } else {
+        const id = listId.value
+
+        const response = await api.patch<QuestionList>(
+          `/lists/${id}/`,
+          payload,
+        )
+
+        if (item.value?.id !== id) return
+
+        item.value = response.data
+
+        syncListForm(response.data)
+        syncQuestionCount()
+
+        success.value = "Liste enregistrée."
+      }
+    },
+    "Impossible d'enregistrer la liste.",
+  )
 }
 
-function selectImage(event: Event) {
-  const input = event.target as HTMLInputElement
-  newQuestionImage.value = input.files?.[0] ?? null
-}
+
+/* ----------------------------------------------------------
+   Add one question
+   ---------------------------------------------------------- */
 
 async function addQuestion() {
-  if (!newQuestion.value.trim()) return
-  saving.value = true
-  error.value = ""
-  try {
-    const formData = new FormData()
-    formData.append("text", newQuestion.value.trim())
-    if (newQuestionImage.value) {
-      formData.append("image", newQuestionImage.value)
-    }
-    const response = await api.post<Question>(
-      `/lists/${listId.value}/questions/`,
-      formData,
-    )
-    questions.value.push(response.data)
-    questionDrafts[response.data.id] = response.data.text
-    newQuestion.value = ""
-    newQuestionImage.value = null
-    if (item.value) item.value.question_count += 1
-  } catch (requestError) {
-    error.value = apiErrorMessage(
-      requestError,
-      "Impossible d’ajouter la question.",
-    )
-  } finally {
-    saving.value = false
-  }
+  const text = newQuestion.value.trim()
+
+  if (!canContribute.value || !text) return
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      const formData = new FormData()
+
+      formData.append("text", text)
+
+      if (newQuestionImage.value) {
+        formData.append(
+          "image",
+          newQuestionImage.value,
+        )
+      }
+
+      const response = await api.post<Question>(
+        `/lists/${id}/questions/`,
+        formData,
+      )
+
+      if (item.value?.id !== id) return
+
+      questions.value.push(response.data)
+
+      resetNewQuestion()
+      syncQuestionCount()
+
+      questionSearch.value = ""
+      visibleCount.value = 30
+
+      success.value = "Question ajoutée."
+    },
+    "Impossible d'ajouter la question.",
+  )
 }
 
-function canModifyQuestion(question: Question): boolean {
+
+/* ----------------------------------------------------------
+   Add multiple questions
+   ---------------------------------------------------------- */
+
+async function addBulkQuestions() {
+  if (
+    !canContribute.value ||
+    !validBulkInput.value
+  ) {
+    return
+  }
+
+  const id = listId.value
+
+  const payload = {
+    questions: [...bulkQuestions.value],
+  }
+
+  await runAction(
+    async () => {
+      const response =
+        await api.post<BulkQuestionResponse>(
+          `/lists/${id}/questions/bulk/`,
+          payload,
+        )
+
+      if (item.value?.id !== id) return
+
+      questions.value.push(
+        ...response.data.questions,
+      )
+
+      syncQuestionCount()
+
+      bulkText.value = ""
+
+      questionSearch.value = ""
+      visibleCount.value = 30
+
+      const added = response.data.added_count
+      const skipped = response.data.skipped_count
+
+      success.value =
+        `${added} question(s) ajoutée(s).`
+
+      if (skipped > 0) {
+        success.value +=
+          ` ${skipped} doublon(s) ignoré(s).`
+      }
+    },
+    "Impossible d'ajouter les questions.",
+  )
+}
+
+
+/* ----------------------------------------------------------
+   Edit and delete questions
+   ---------------------------------------------------------- */
+
+function canModifyQuestion(question: Question) {
   return (
     canAdminister.value ||
     question.author.id === auth.user?.id
   )
 }
 
-async function updateQuestion(question: Question) {
-  const text = questionDrafts[question.id]?.trim()
-  if (!text) return
-  const response = await api.patch<Question>(
-    `/lists/${listId.value}/questions/${question.id}/`,
-    { text },
+function beginQuestionEdit(question: Question) {
+  if (
+    busy.value ||
+    !canModifyQuestion(question)
+  ) {
+    return
+  }
+
+  clearFeedback()
+
+  editingId.value = question.id
+  editText.value = question.text
+
+  editImage.value = null
+  removeEditImage.value = false
+}
+
+function cancelQuestionEdit() {
+  editingId.value = null
+  editText.value = ""
+  editImage.value = null
+  removeEditImage.value = false
+}
+
+async function saveQuestion(question: Question) {
+  const text = editText.value.trim()
+
+  if (
+    !text ||
+    !canModifyQuestion(question)
+  ) {
+    return
+  }
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      let payload:
+        | FormData
+        | {
+            text: string
+            image?: null
+          }
+
+      if (editImage.value) {
+        const formData = new FormData()
+
+        formData.append("text", text)
+
+        formData.append(
+          "image",
+          editImage.value,
+        )
+
+        payload = formData
+
+      } else {
+        payload = {
+          text,
+        }
+
+        if (removeEditImage.value) {
+          payload.image = null
+        }
+      }
+
+      const response = await api.patch<Question>(
+        `/lists/${id}/questions/${question.id}/`,
+        payload,
+      )
+
+      if (item.value?.id !== id) return
+
+      const index = questions.value.findIndex(
+        (entry) => entry.id === question.id,
+      )
+
+      if (index >= 0) {
+        questions.value[index] = response.data
+      }
+
+      cancelQuestionEdit()
+
+      success.value = "Question enregistrée."
+    },
+    "Impossible de modifier la question.",
   )
-  Object.assign(question, response.data)
-  success.value = "Question mise à jour."
 }
 
 async function deleteQuestion(question: Question) {
-  if (!window.confirm("Supprimer cette question ?")) return
-  await api.delete(`/lists/${listId.value}/questions/${question.id}/`)
-  questions.value = questions.value.filter((item) => item.id !== question.id)
-  if (item.value) item.value.question_count -= 1
+  if (
+    busy.value ||
+    !canModifyQuestion(question)
+  ) {
+    return
+  }
+
+  if (!window.confirm("Supprimer cette question ?")) {
+    return
+  }
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      await api.delete(
+        `/lists/${id}/questions/${question.id}/`,
+      )
+
+      if (item.value?.id !== id) return
+
+      questions.value = questions.value.filter(
+        (entry) => entry.id !== question.id,
+      )
+
+      if (editingId.value === question.id) {
+        cancelQuestionEdit()
+      }
+
+      syncQuestionCount()
+
+      success.value = "Question supprimée."
+    },
+    "Impossible de supprimer la question.",
+  )
 }
+
+
+/* ----------------------------------------------------------
+   Manage collaborators
+   ---------------------------------------------------------- */
 
 async function addCollaborator() {
-  saving.value = true
-  error.value = ""
-  try {
-    const response = await api.post<Collaboration>(
-      `/lists/${listId.value}/collaborators/`,
-      collaboratorForm,
-    )
-    const existingIndex = collaborations.value.findIndex(
-      (item) => item.id === response.data.id,
-    )
-    if (existingIndex >= 0) {
-      collaborations.value[existingIndex] = response.data
-    } else {
-      collaborations.value.push(response.data)
-    }
-    collaboratorForm.email = ""
-  } catch (requestError) {
-    error.value = apiErrorMessage(
-      requestError,
-      "Impossible d’ajouter ce collaborateur.",
-    )
-  } finally {
-    saving.value = false
+  if (!canAdminister.value) return
+
+  const id = listId.value
+
+  const payload = {
+    email: collaboratorForm.email.trim(),
+    role: collaboratorForm.role,
   }
+
+  if (!payload.email) return
+
+  await runAction(
+    async () => {
+      const response = await api.post<Collaboration>(
+        `/lists/${id}/collaborators/`,
+        payload,
+      )
+
+      if (item.value?.id !== id) return
+
+      if (response.data.user.id === auth.user?.id) {
+        await loadEditor()
+        return
+      }
+
+      const index = collaborations.value.findIndex(
+        (entry) => entry.id === response.data.id,
+      )
+
+      if (index >= 0) {
+        collaborations.value[index] = response.data
+
+      } else {
+        collaborations.value.push(response.data)
+      }
+
+      collaboratorForm.email = ""
+
+      success.value = "Collaborateur enregistré."
+    },
+    "Impossible d'ajouter le collaborateur.",
+  )
 }
 
-async function removeCollaborator(collaboration: Collaboration) {
-  await api.delete(
-    `/lists/${listId.value}/collaborators/${collaboration.id}/`,
+async function changeCollaboratorRole(
+  collaboration: Collaboration,
+  event: Event,
+) {
+  if (
+    busy.value ||
+    !canAdminister.value ||
+    collaboration.user.id === auth.user?.id
+  ) {
+    return
+  }
+
+  const input = event.target as HTMLSelectElement
+
+  const role = input.value
+
+  if (
+    role !== "contributor" &&
+    role !== "administrator"
+  ) {
+    return
+  }
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      const response = await api.patch<Collaboration>(
+        `/lists/${id}/collaborators/${collaboration.id}/`,
+        {
+          role,
+        },
+      )
+
+      if (item.value?.id !== id) return
+
+      Object.assign(collaboration, response.data)
+
+      success.value = "Permissions modifiées."
+    },
+    "Impossible de modifier les permissions.",
   )
-  collaborations.value = collaborations.value.filter(
-    (item) => item.id !== collaboration.id,
+
+  input.value = collaboration.role
+}
+
+async function removeCollaborator(
+  collaboration: Collaboration,
+) {
+  if (
+    busy.value ||
+    !canAdminister.value ||
+    collaboration.user.id === auth.user?.id
+  ) {
+    return
+  }
+
+  if (!window.confirm("Retirer ce collaborateur ?")) {
+    return
+  }
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      await api.delete(
+        `/lists/${id}/collaborators/${collaboration.id}/`,
+      )
+
+      if (item.value?.id !== id) return
+
+      collaborations.value = collaborations.value.filter(
+        (entry) => entry.id !== collaboration.id,
+      )
+
+      success.value = "Collaborateur retiré."
+    },
+    "Impossible de retirer le collaborateur.",
   )
 }
+
+
+/* ----------------------------------------------------------
+   Delete list
+   ---------------------------------------------------------- */
 
 async function deleteList() {
-  if (!window.confirm("Supprimer définitivement l’accès à cette liste ?")) return
-  await api.delete(`/lists/${listId.value}/`)
-  await router.push({ name: "profile" })
-}
+  if (!isOwner.value || busy.value) return
 
-onMounted(load)
+  const confirmed = window.confirm(
+    "Supprimer cette liste ? "
+    + "Elle ne sera plus accessible aux joueurs.",
+  )
+
+  if (!confirmed) return
+
+  const id = listId.value
+
+  await runAction(
+    async () => {
+      await api.delete(
+        `/lists/${id}/`,
+      )
+
+      await router.push({
+        name: "profile",
+      })
+    },
+    "Impossible de supprimer la liste.",
+  )
+}
 </script>
 
 <template>
-  <div class="container editor-page">
-    <LoadingState v-if="loading" />
-    <template v-else>
-      <div class="page-title">
+  <div class="container list-editor">
+
+    <!-- Header -->
+
+    <header class="list-editor-header">
+
+      <RouterLink
+        class="list-editor-back"
+        :to="{ name: 'profile' }"
+      >
+        <ArrowLeft
+          :size="18"
+          aria-hidden="true"
+        />
+
+        Mon espace
+      </RouterLink>
+
+      <div class="list-editor-heading">
+
         <div>
-          <span class="eyebrow">{{ isNew ? "Nouvelle création" : "Atelier collaboratif" }}</span>
-          <h1>{{ isNew ? "Créer une liste" : "Modifier la liste" }}</h1>
+
+          <h1>
+            {{
+              isNew
+                ? "Créer une liste"
+                : item?.name ?? "Modifier la liste"
+            }}
+          </h1>
+
+          <p v-if="item">
+            {{ questions.length }} question{{
+              questions.length > 1 ? "s" : ""
+            }}
+          </p>
+
         </div>
+
         <RouterLink
-          v-if="item"
-          class="button button-ghost"
-          :to="{ name: 'list-detail', params: { id: item.id } }"
+          v-if="item && questions.length"
+          class="button button-secondary list-editor-play"
+          :to="{
+            name: 'list-play',
+            params: { id: item.id },
+          }"
         >
-          Voir la liste
+          <Play
+            :size="18"
+            aria-hidden="true"
+          />
+
+          Jouer
         </RouterLink>
+
       </div>
 
-      <ErrorNotice v-if="error" :message="error" />
-      <div v-if="success" class="notice notice-success">{{ success }}</div>
+    </header>
 
-      <section class="editor-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="step-number">01</span>
-            <h2>Informations générales</h2>
-          </div>
-          <p>Le nom, la description et la visibilité de ta liste.</p>
+    <LoadingState v-if="loading" />
+
+    <div
+      v-else-if="loadError"
+      class="list-editor-feedback"
+    >
+      <ErrorNotice :message="loadError" />
+
+      <button
+        type="button"
+        class="button button-ghost"
+        @click="loadEditor"
+      >
+        Réessayer
+      </button>
+    </div>
+
+    <template v-else-if="isNew || item">
+
+      <!-- Tabs -->
+
+      <nav
+        v-if="item"
+        class="list-editor-tabs"
+        aria-label="Sections de l'éditeur"
+      >
+
+        <button
+          type="button"
+          class="list-editor-tab"
+          :class="{
+            'is-active': activeTab === 'questions',
+          }"
+          :aria-pressed="activeTab === 'questions'"
+          :disabled="busy"
+          @click="switchTab('questions')"
+        >
+          <Pencil aria-hidden="true" />
+
+          Questions
+        </button>
+
+        <button
+          v-if="canAdminister"
+          type="button"
+          class="list-editor-tab"
+          :class="{
+            'is-active': activeTab === 'settings',
+          }"
+          :aria-pressed="activeTab === 'settings'"
+          :disabled="busy"
+          @click="switchTab('settings')"
+        >
+          <Settings aria-hidden="true" />
+
+          Paramètres
+        </button>
+
+        <button
+          v-if="canAdminister"
+          type="button"
+          class="list-editor-tab"
+          :class="{
+            'is-active': activeTab === 'collaborators',
+          }"
+          :aria-pressed="activeTab === 'collaborators'"
+          :disabled="busy"
+          @click="switchTab('collaborators')"
+        >
+          <Users aria-hidden="true" />
+
+          Collaborateurs
+        </button>
+
+      </nav>
+
+      <!-- Feedback -->
+
+      <div
+        v-if="actionError || success"
+        class="list-editor-feedback"
+      >
+
+        <ErrorNotice
+          v-if="actionError"
+          :message="actionError"
+        />
+
+        <div
+          v-if="success"
+          class="notice notice-success"
+          role="status"
+        >
+          {{ success }}
         </div>
-        <form class="form-stack" @submit.prevent="saveList">
-          <label>
-            Nom de la liste
-            <input
-              v-model="listForm.name"
-              type="text"
-              maxlength="200"
-              required
-              :disabled="Boolean(item && !canAdminister)"
-              placeholder="Questions pour refaire le monde"
-            />
-          </label>
-          <label>
-            Description
-            <textarea
-              v-model="listForm.description"
-              rows="4"
-              :disabled="Boolean(item && !canAdminister)"
-              placeholder="Explique en quelques mots ce que contient cette liste…"
-            ></textarea>
-          </label>
-          <label>
-            Visibilité
-            <select
-              v-model="listForm.visibility"
-              :disabled="Boolean(item && !canAdminister)"
-            >
-              <option value="private">Privée</option>
-              <option value="public">Publique</option>
-            </select>
-          </label>
-          <button
-            v-if="!item || canAdminister"
-            class="button button-primary align-start"
-            :disabled="saving"
+
+      </div>
+
+      <!-- Create / settings -->
+
+      <template
+        v-if="
+          isNew ||
+          (activeTab === 'settings' && canAdminister)
+        "
+      >
+
+        <section class="list-editor-panel">
+
+          <h2 v-if="!isNew">
+            Informations de la liste
+          </h2>
+
+          <form
+            class="form-stack"
+            @submit.prevent="saveList"
           >
-            {{ isNew ? "Créer la liste" : "Enregistrer" }}
-          </button>
-        </form>
-      </section>
 
-      <section v-if="item" class="editor-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="step-number">02</span>
-            <h2>Questions</h2>
-          </div>
-          <p>Chaque contributeur garde le contrôle sur ses propres questions.</p>
-        </div>
+            <label>
+              Nom de la liste
 
-        <form class="question-add-form" @submit.prevent="addQuestion">
-          <textarea
-            v-model="newQuestion"
-            rows="3"
-            required
-            placeholder="Écris une nouvelle question…"
-          ></textarea>
-          <div class="inline-actions">
-            <label class="file-label">
-              Ajouter une image
-              <input type="file" accept="image/*" @change="selectImage" />
+              <input
+                v-model="listForm.name"
+                type="text"
+                maxlength="200"
+                placeholder="Questions entre amis"
+                :disabled="busy"
+                required
+              />
             </label>
-            <button class="button button-primary" :disabled="saving">
+
+            <label>
+              Description facultative
+
+              <textarea
+                v-model="listForm.description"
+                rows="3"
+                placeholder="De quoi parle cette liste ?"
+                :disabled="busy"
+              ></textarea>
+            </label>
+
+            <label>
+              Visibilité
+
+              <select
+                v-model="listForm.visibility"
+                :disabled="busy"
+              >
+                <option value="private">
+                  Privée
+                </option>
+
+                <option value="public">
+                  Publique
+                </option>
+              </select>
+            </label>
+
+            <p class="list-editor-help">
+              {{
+                listForm.visibility === "private"
+                  ? "Seulement toi et tes collaborateurs."
+                  : "Tout le monde peut jouer à cette liste."
+              }}
+            </p>
+
+            <button
+              type="submit"
+              class="button button-primary list-editor-submit"
+              :disabled="busy || !listForm.name.trim()"
+            >
+              {{
+                busy
+                  ? "Enregistrement…"
+                  : isNew
+                    ? "Créer la liste"
+                    : "Enregistrer"
+              }}
+            </button>
+
+          </form>
+
+        </section>
+
+        <section
+          v-if="item && isOwner"
+          class="list-editor-danger"
+        >
+
+          <div>
+            <h2>Supprimer la liste</h2>
+
+            <p>
+              Elle ne sera plus accessible aux joueurs.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="button button-danger"
+            :disabled="busy"
+            @click="deleteList"
+          >
+            Supprimer
+          </button>
+
+        </section>
+
+      </template>
+
+      <!-- Questions -->
+
+      <template
+        v-else-if="
+          item &&
+          activeTab === 'questions' &&
+          canContribute
+        "
+      >
+
+        <section class="list-editor-panel">
+
+          <h2>Ajouter des questions</h2>
+
+          <div class="list-editor-add-modes">
+
+            <button
+              type="button"
+              class="list-editor-mode"
+              :class="{
+                'is-active': addMode === 'single',
+              }"
+              :aria-pressed="addMode === 'single'"
+              :disabled="busy"
+              @click="addMode = 'single'"
+            >
+              Une question
+            </button>
+
+            <button
+              type="button"
+              class="list-editor-mode"
+              :class="{
+                'is-active': addMode === 'bulk',
+              }"
+              :aria-pressed="addMode === 'bulk'"
+              :disabled="busy"
+              @click="addMode = 'bulk'"
+            >
+              Plusieurs
+            </button>
+
+          </div>
+
+          <!-- Single question -->
+
+          <form
+            v-if="addMode === 'single'"
+            class="form-stack"
+            @submit.prevent="addQuestion"
+          >
+
+            <label>
+              Question
+
+              <textarea
+                v-model="newQuestion"
+                rows="3"
+                maxlength="4000"
+                placeholder="Écris ta question…"
+                :disabled="busy"
+                required
+              ></textarea>
+            </label>
+
+            <div class="list-editor-add-actions">
+
+              <label class="list-editor-file">
+                <span>
+                  <ImagePlus
+                    :size="18"
+                    aria-hidden="true"
+                  />
+
+                  Image facultative
+                </span>
+
+                <input
+                  ref="newImageInput"
+                  type="file"
+                  accept="image/*"
+                  :disabled="busy"
+                  @change="selectNewImage"
+                />
+              </label>
+
+              <button
+                type="submit"
+                class="button button-secondary"
+                :disabled="busy || !newQuestion.trim()"
+              >
+                <Plus
+                  :size="18"
+                  aria-hidden="true"
+                />
+
+                Ajouter
+              </button>
+
+            </div>
+
+          </form>
+
+          <!-- Multiple questions -->
+
+          <form
+            v-else
+            class="form-stack"
+            @submit.prevent="addBulkQuestions"
+          >
+
+            <label>
+              Une question par ligne
+
+              <textarea
+                v-model="bulkText"
+                rows="7"
+                placeholder="Première question…&#10;Deuxième question…&#10;Troisième question…"
+                :disabled="busy"
+              ></textarea>
+            </label>
+
+            <div class="list-editor-add-actions">
+
+              <span class="list-editor-help">
+                {{ bulkQuestions.length }} / 200 questions
+              </span>
+
+              <button
+                type="submit"
+                class="button button-secondary"
+                :disabled="busy || !validBulkInput"
+              >
+                <Plus
+                  :size="18"
+                  aria-hidden="true"
+                />
+
+                Ajouter {{ bulkQuestions.length }}
+                question{{
+                  bulkQuestions.length > 1 ? "s" : ""
+                }}
+              </button>
+
+            </div>
+
+            <p
+              v-if="bulkQuestions.length && !validBulkInput"
+              class="list-editor-validation"
+              role="alert"
+            >
+              200 questions maximum par ajout,
+              avec 4 000 caractères maximum par question.
+            </p>
+
+          </form>
+
+        </section>
+
+        <!-- Search -->
+
+        <section class="list-editor-question-section">
+
+          <h2>
+            Questions de la liste
+          </h2>
+
+          <label class="list-editor-search">
+
+            <Search
+              :size="20"
+              aria-hidden="true"
+            />
+
+            <input
+              v-model="questionSearch"
+              type="search"
+              placeholder="Rechercher une question…"
+              aria-label="Rechercher une question"
+            />
+
+          </label>
+
+          <p
+            v-if="!filteredQuestions.length"
+            class="list-editor-empty"
+          >
+            {{
+              questionSearch.trim()
+                ? "Aucune question trouvée."
+                : "Aucune question pour le moment."
+            }}
+          </p>
+
+          <div class="list-editor-question-list">
+
+            <article
+              v-for="question in displayedQuestions"
+              :key="question.id"
+              class="list-editor-question"
+            >
+
+              <!-- Edit mode -->
+
+              <form
+                v-if="editingId === question.id"
+                class="form-stack list-editor-inline-form"
+                @submit.prevent="saveQuestion(question)"
+              >
+
+                <label>
+                  Modifier la question
+
+                  <textarea
+                    v-model="editText"
+                    rows="3"
+                    maxlength="4000"
+                    :disabled="busy"
+                    required
+                  ></textarea>
+                </label>
+
+                <label class="list-editor-file">
+                  <span>
+                    <ImagePlus
+                      :size="18"
+                      aria-hidden="true"
+                    />
+
+                    Remplacer ou ajouter une image
+                  </span>
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    :disabled="busy"
+                    @change="selectEditImage"
+                  />
+                </label>
+
+                <label
+                  v-if="question.image && !editImage"
+                  class="list-editor-checkbox"
+                >
+                  <input
+                    v-model="removeEditImage"
+                    type="checkbox"
+                    :disabled="busy"
+                  />
+
+                  Retirer l'image actuelle
+                </label>
+
+                <ErrorNotice
+                  v-if="actionError"
+                  :message="actionError"
+                />
+
+                <div class="list-editor-inline-actions">
+
+                  <button
+                    type="button"
+                    class="button button-ghost button-small"
+                    :disabled="busy"
+                    @click="cancelQuestionEdit"
+                  >
+                    Annuler
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="button button-secondary button-small"
+                    :disabled="busy || !editText.trim()"
+                  >
+                    Enregistrer
+                  </button>
+
+                </div>
+
+              </form>
+
+              <!-- Read mode -->
+
+              <template v-else>
+
+                <div class="list-editor-question-body">
+
+                  <img
+                    v-if="question.image"
+                    class="list-editor-thumbnail"
+                    :src="question.image"
+                    alt=""
+                    loading="lazy"
+                  />
+
+                  <div class="list-editor-question-content">
+
+                    <p class="list-editor-question-text">
+                      {{ question.text }}
+                    </p>
+
+                    <span
+                      v-if="
+                        question.author.id !== auth.user?.id &&
+                        question.author.display_name
+                      "
+                      class="list-editor-author"
+                    >
+                      Par {{ question.author.display_name }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div
+                  v-if="canModifyQuestion(question)"
+                  class="list-editor-question-actions"
+                >
+
+                  <button
+                    type="button"
+                    class="button button-ghost list-editor-icon-button"
+                    aria-label="Modifier la question"
+                    :disabled="busy"
+                    @click="beginQuestionEdit(question)"
+                  >
+                    <Pencil aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="button button-ghost list-editor-icon-button list-editor-delete-button"
+                    aria-label="Supprimer la question"
+                    :disabled="busy"
+                    @click="deleteQuestion(question)"
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </button>
+
+                </div>
+
+              </template>
+
+            </article>
+
+          </div>
+
+          <button
+            v-if="visibleCount < filteredQuestions.length"
+            type="button"
+            class="button button-ghost button-full"
+            @click="visibleCount += 30"
+          >
+            Afficher plus de questions
+            ({{ displayedQuestions.length }} /
+            {{ filteredQuestions.length }})
+          </button>
+
+        </section>
+
+      </template>
+
+      <!-- Collaborators -->
+
+      <template
+        v-else-if="
+          item &&
+          activeTab === 'collaborators' &&
+          canAdminister
+        "
+      >
+
+        <section class="list-editor-panel">
+
+          <h2>Ajouter un collaborateur</h2>
+
+          <form
+            class="form-stack"
+            @submit.prevent="addCollaborator"
+          >
+
+            <label>
+              Adresse e-mail
+
+              <input
+                v-model="collaboratorForm.email"
+                type="email"
+                placeholder="ami@exemple.fr"
+                :disabled="busy"
+                required
+              />
+            </label>
+
+            <label>
+              Permissions
+
+              <select
+                v-model="collaboratorForm.role"
+                :disabled="busy"
+              >
+                <option value="contributor">
+                  Contributeur
+                </option>
+
+                <option value="administrator">
+                  Administrateur
+                </option>
+              </select>
+            </label>
+
+            <p class="list-editor-help">
+              {{
+                collaboratorForm.role === "contributor"
+                  ? "Peut ajouter, modifier et supprimer ses propres questions."
+                  : "Peut gérer la liste, toutes ses questions et ses collaborateurs."
+              }}
+            </p>
+
+            <button
+              type="submit"
+              class="button button-primary list-editor-submit"
+              :disabled="busy || !collaboratorForm.email.trim()"
+            >
+              <Plus
+                :size="18"
+                aria-hidden="true"
+              />
+
               Ajouter
             </button>
-          </div>
-        </form>
 
-        <div class="editable-question-list">
-          <article v-for="(question, index) in questions" :key="question.id">
-            <span class="question-index">{{ index + 1 }}</span>
-            <div class="question-edit-body">
-              <textarea
-                v-model="questionDrafts[question.id]"
-                rows="2"
-                :disabled="!canModifyQuestion(question)"
-              ></textarea>
-              <small>Ajoutée par <UserLink :user="question.author" /></small>
-            </div>
-            <div v-if="canModifyQuestion(question)" class="stacked-actions">
-              <button
-                class="button button-secondary button-small"
-                @click="updateQuestion(question)"
-              >
-                Enregistrer
-              </button>
-              <button
-                class="button button-danger button-small"
-                @click="deleteQuestion(question)"
-              >
-                Supprimer
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
+          </form>
 
-      <section v-if="item && canAdminister" class="editor-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="step-number">03</span>
-            <h2>Collaborateurs</h2>
-          </div>
-          <p>Invite un utilisateur existant avec son adresse e-mail.</p>
-        </div>
+        </section>
 
-        <form class="collaborator-form" @submit.prevent="addCollaborator">
-          <input
-            v-model="collaboratorForm.email"
-            type="email"
-            required
-            placeholder="collaborateur@exemple.fr"
-          />
-          <select v-model="collaboratorForm.role">
-            <option value="contributor">Contributeur</option>
-            <option value="administrator">Administrateur</option>
-          </select>
-          <button class="button button-primary" :disabled="saving">Ajouter</button>
-        </form>
+        <section class="list-editor-question-section">
 
-        <div class="people-list">
-          <div v-for="collaboration in collaborations" :key="collaboration.id">
-            <div>
-              <UserLink :user="collaboration.user">
-                <strong>{{ collaboration.user.display_name }}</strong>
-              </UserLink>
-              <span>{{ collaboration.role === "administrator" ? "Administrateur" : "Contributeur" }}</span>
-            </div>
-            <button
-              class="button button-ghost button-small"
-              @click="removeCollaborator(collaboration)"
+          <h2>Collaborateurs</h2>
+
+          <p
+            v-if="!collaborations.length"
+            class="list-editor-empty"
+          >
+            Aucun collaborateur pour le moment.
+          </p>
+
+          <div class="list-editor-question-list">
+
+            <article
+              v-for="collaboration in collaborations"
+              :key="collaboration.id"
+              class="list-editor-collaborator"
             >
-              Retirer
-            </button>
-          </div>
-        </div>
-      </section>
 
-      <section v-if="item?.current_user_role === 'owner'" class="danger-zone">
-        <div>
-          <h2>Supprimer la liste</h2>
-          <p>La liste disparaîtra du site, mais ses données historiques seront préservées.</p>
-        </div>
-        <button class="button button-danger" @click="deleteList">
-          Supprimer
-        </button>
-      </section>
+              <div class="list-editor-person">
+
+                <div
+                  class="list-editor-person-avatar"
+                  aria-hidden="true"
+                >
+                  {{
+                    collaboration.user.display_name
+                      ?.charAt(0)
+                      .toUpperCase() || "?"
+                  }}
+                </div>
+
+                <div class="list-editor-person-name">
+                  <strong>
+                    {{
+                      collaboration.user.display_name
+                      || "Utilisateur"
+                    }}
+                  </strong>
+
+                  <small>
+                    {{ roleLabel(collaboration.role) }}
+                  </small>
+                </div>
+
+              </div>
+
+              <div
+                v-if="
+                  collaboration.user.id !== auth.user?.id
+                "
+                class="list-editor-collaborator-actions"
+              >
+
+                <select
+                  :value="collaboration.role"
+                  :disabled="busy"
+                  aria-label="Permissions du collaborateur"
+                  @change="
+                    changeCollaboratorRole(
+                      collaboration,
+                      $event,
+                    )
+                  "
+                >
+                  <option value="contributor">
+                    Contributeur
+                  </option>
+
+                  <option value="administrator">
+                    Administrateur
+                  </option>
+                </select>
+
+                <button
+                  type="button"
+                  class="button button-ghost list-editor-icon-button list-editor-delete-button"
+                  aria-label="Retirer le collaborateur"
+                  :disabled="busy"
+                  @click="removeCollaborator(collaboration)"
+                >
+                  <Trash2 aria-hidden="true" />
+                </button>
+
+              </div>
+
+            </article>
+
+          </div>
+
+        </section>
+
+      </template>
+
     </template>
+
   </div>
 </template>

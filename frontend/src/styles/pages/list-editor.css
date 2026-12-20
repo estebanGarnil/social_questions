@@ -1,0 +1,780 @@
+
+/* ==========================================================
+   LIST EDITOR
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Layout
+   ---------------------------------------------------------- */
+
+.list-editor {
+  display: flex;
+  flex-direction: column;
+
+  width: min(100% - 32px, 920px);
+
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+
+  gap: var(--space-5);
+}
+
+/* ----------------------------------------------------------
+   2. Header
+   ---------------------------------------------------------- */
+
+.list-editor-header {
+  display: grid;
+
+  gap: var(--space-4);
+}
+
+.list-editor-back {
+  display: inline-flex;
+  align-items: center;
+
+  width: fit-content;
+
+  min-height: 36px;
+
+  gap: var(--space-2);
+
+  color: var(--color-muted);
+
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.list-editor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-3);
+}
+
+.list-editor-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.list-editor-heading h1 {
+  margin: 0;
+
+  font-size: clamp(
+    1.9rem,
+    8vw,
+    2.65rem
+  );
+
+  line-height: 1.1;
+
+  overflow-wrap: anywhere;
+}
+
+.list-editor-heading p {
+  margin: var(--space-2) 0 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.list-editor-play {
+  min-height: 42px;
+
+  padding-inline: var(--space-3);
+
+  font-size: 0.9rem;
+}
+
+/* ----------------------------------------------------------
+   3. Main tabs
+   ---------------------------------------------------------- */
+
+.list-editor-tabs {
+  display: flex;
+  align-items: stretch;
+
+  gap: var(--space-2);
+}
+
+.list-editor-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 58px;
+
+  padding: var(--space-2);
+
+  gap: 5px;
+
+  color: var(--color-ink);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-bold);
+
+  line-height: 1.1;
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast);
+}
+
+.list-editor-tab svg {
+  width: 18px;
+  height: 18px;
+
+  flex-shrink: 0;
+}
+
+.list-editor-tab.is-active {
+  background: var(--color-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.list-editor-tab:disabled,
+.list-editor-mode:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------
+   4. Editor panels
+   ---------------------------------------------------------- */
+
+.list-editor-panel {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding: var(--space-4);
+
+  gap: var(--space-4);
+
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-md);
+}
+
+.list-editor-panel h2,
+.list-editor-question-section h2,
+.list-editor-danger h2 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+
+  font-size: 1.35rem;
+  font-weight: 600;
+
+  line-height: 1.15;
+}
+
+.list-editor-panel .form-stack {
+  gap: var(--space-4);
+}
+
+.list-editor-help {
+  margin: 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-medium);
+
+  line-height: 1.5;
+}
+
+.list-editor-validation {
+  margin: 0;
+
+  color: var(--color-red-dark);
+
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.list-editor-submit {
+  align-self: flex-start;
+}
+
+.list-editor-feedback {
+  display: grid;
+
+  gap: var(--space-3);
+}
+
+/* ----------------------------------------------------------
+   5. Adding questions
+   ---------------------------------------------------------- */
+
+.list-editor-add-modes {
+  display: flex;
+
+  padding: 3px;
+
+  gap: 3px;
+
+  background: var(--color-surface-soft);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.list-editor-mode {
+  flex: 1;
+
+  min-height: 40px;
+
+  padding: var(--space-2);
+
+  color: var(--color-muted);
+
+  background: transparent;
+
+  border: 2px solid transparent;
+  border-radius: var(--radius-xs);
+
+  font-size: 0.85rem;
+  font-weight: var(--font-weight-bold);
+
+  cursor: pointer;
+}
+
+.list-editor-mode.is-active {
+  color: var(--color-ink);
+
+  background: var(--color-surface);
+
+  border-color: var(--border-color);
+}
+
+.list-editor-add-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: var(--space-3);
+}
+
+.list-editor-add-actions .button {
+  margin-left: auto;
+}
+
+.list-editor-file {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: var(--space-2);
+}
+
+.list-editor-file > span {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-2);
+
+  font-size: 0.8rem;
+}
+
+.list-editor-file input[type="file"] {
+  width: 100%;
+
+  min-height: auto;
+
+  padding: 0;
+
+  background: transparent;
+
+  border: none;
+
+  font-size: 0.76rem;
+}
+
+.list-editor-file input::file-selector-button {
+  margin-right: var(--space-2);
+
+  padding: 7px 10px;
+
+  color: var(--color-ink);
+
+  background: var(--color-surface-soft);
+
+  border: var(--border-default);
+  border-radius: var(--radius-xs);
+
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+
+  cursor: pointer;
+}
+
+/* ----------------------------------------------------------
+   6. Questions section
+   ---------------------------------------------------------- */
+
+.list-editor-question-section {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-4);
+
+  margin-top: var(--space-2);
+}
+
+.list-editor-search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  min-height: 48px;
+
+  padding-inline: var(--space-3);
+
+  gap: var(--space-2);
+
+  color: var(--color-muted);
+
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.list-editor-search svg {
+  flex-shrink: 0;
+}
+
+.list-editor-search input {
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 0;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 0;
+
+  box-shadow: none;
+  outline: none;
+}
+
+.list-editor-search:focus-within {
+  border-color: var(--color-blue-dark);
+
+  box-shadow:
+    0 0 0 3px
+    var(--color-blue);
+}
+
+.list-editor-empty {
+  margin: 0;
+
+  padding: var(--space-5);
+
+  color: var(--color-muted);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  font-size: 0.9rem;
+
+  text-align: center;
+}
+
+/* ----------------------------------------------------------
+   7. Question rows
+   ---------------------------------------------------------- */
+
+.list-editor-question-list {
+  display: grid;
+
+  gap: var(--space-2);
+}
+
+.list-editor-question {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  padding: var(--space-3);
+
+  gap: var(--space-3);
+
+  color: var(--color-ink);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.list-editor-question-body {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+
+  gap: var(--space-3);
+}
+
+.list-editor-question-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.list-editor-question-text {
+  margin: 0;
+
+  font-size: 0.92rem;
+  font-weight: var(--font-weight-semibold);
+
+  line-height: 1.45;
+
+  overflow-wrap: anywhere;
+}
+
+.list-editor-author {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--color-muted);
+
+  font-size: 0.72rem;
+}
+
+.list-editor-thumbnail {
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  object-fit: cover;
+
+  border-radius: var(--radius-xs);
+}
+
+.list-editor-question-actions {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-2);
+}
+
+.list-editor-icon-button {
+  width: 40px;
+  height: 40px;
+
+  min-height: 40px;
+
+  padding: 0;
+
+  box-shadow: var(--shadow-sm);
+}
+
+.list-editor-icon-button svg {
+  width: 18px;
+  height: 18px;
+
+  stroke-width: 2;
+}
+
+.list-editor-delete-button {
+  color: var(--color-red-dark);
+}
+
+/* ----------------------------------------------------------
+   8. Inline editing
+   ---------------------------------------------------------- */
+
+.list-editor-inline-form {
+  grid-column: 1 / -1;
+
+  min-width: 0;
+}
+
+.list-editor-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  justify-content: flex-end;
+
+  gap: var(--space-2);
+}
+
+.list-editor-checkbox {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+
+  gap: var(--space-2);
+}
+
+.list-editor-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+
+  min-height: 0;
+
+  padding: 0;
+
+  accent-color: var(--color-blue-dark);
+}
+
+/* ----------------------------------------------------------
+   9. Collaborators
+   ---------------------------------------------------------- */
+
+.list-editor-collaborator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: var(--space-3);
+
+  gap: var(--space-3);
+
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.list-editor-person {
+  display: flex;
+  flex: 1;
+  align-items: center;
+
+  min-width: 0;
+
+  gap: var(--space-3);
+}
+
+.list-editor-person-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  color: var(--color-ink);
+  background: var(--color-yellow);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.list-editor-person-name {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 4px;
+
+  overflow-wrap: anywhere;
+}
+
+.list-editor-person-name small {
+  color: var(--color-muted);
+
+  font-size: 0.74rem;
+}
+
+.list-editor-collaborator-actions {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+
+  gap: var(--space-3);
+}
+
+.list-editor-collaborator-actions select {
+  min-height: 40px;
+
+  padding-inline: var(--space-2);
+
+  font-size: 0.85rem;
+}
+
+/* ----------------------------------------------------------
+   10. Delete list
+   ---------------------------------------------------------- */
+
+.list-editor-danger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  padding: var(--space-4);
+
+  gap: var(--space-4);
+
+  background: #ffe4e1;
+
+  border: 2px solid var(--color-red-dark);
+  border-radius: var(--radius-md);
+}
+
+.list-editor-danger p {
+  margin: var(--space-2) 0 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.85rem;
+}
+
+/* ----------------------------------------------------------
+   11. Hover states
+   ---------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .list-editor-tab:not(.is-active):hover {
+    background: var(--color-surface-soft);
+  }
+
+  .list-editor-mode:not(.is-active):hover {
+    color: var(--color-ink);
+  }
+
+  .list-editor-delete-button:hover {
+    background: var(--color-red);
+  }
+}
+
+/* ----------------------------------------------------------
+   12. Small screens
+   ---------------------------------------------------------- */
+
+@media (max-width: 360px) {
+  .list-editor {
+    width: calc(100% - 24px);
+  }
+
+  .list-editor-tabs {
+    gap: var(--space-1);
+  }
+
+  .list-editor-tab {
+    padding: var(--space-1);
+
+    font-size: 0.65rem;
+  }
+
+  .list-editor-question {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list-editor-question-actions {
+    justify-content: flex-end;
+  }
+
+  .list-editor-add-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-editor-add-actions .button {
+    width: 100%;
+
+    margin-left: 0;
+  }
+}
+
+/* ----------------------------------------------------------
+   13. Tablet and desktop
+   ---------------------------------------------------------- */
+
+@media (min-width: 640px) {
+  .list-editor {
+    padding-top: var(--space-10);
+
+    gap: var(--space-6);
+  }
+
+  .list-editor-tab {
+    flex-direction: row;
+
+    min-height: 48px;
+
+    gap: var(--space-2);
+
+    font-size: 0.9rem;
+  }
+
+  .list-editor-tab svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .list-editor-panel {
+    padding: var(--space-6);
+
+    gap: var(--space-5);
+  }
+
+  .list-editor-panel h2,
+  .list-editor-question-section h2 {
+    font-size: 1.55rem;
+  }
+
+  .list-editor-question {
+    padding: var(--space-4);
+  }
+
+  .list-editor-question-text {
+    font-size: 1rem;
+  }
+
+  .list-editor-collaborator {
+    padding: var(--space-4);
+  }
+
+  .list-editor-collaborator-actions {
+    width: auto;
+  }
+
+  .list-editor-danger {
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: var(--space-6);
+  }
+}
