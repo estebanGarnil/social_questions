@@ -1,0 +1,408 @@
+
+/* ==========================================================
+   NAVIGATION
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Layout variables
+   ---------------------------------------------------------- */
+
+.app-shell {
+  --party-header-height: 64px;
+  --party-navigation-height: 74px;
+
+  /* Compatibility with existing page layouts */
+
+  --header-height: var(--party-header-height);
+  --mobile-nav-height: var(--party-navigation-height);
+}
+
+/* ----------------------------------------------------------
+   2. Header
+   ---------------------------------------------------------- */
+
+.party-header {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+
+  width: 100%;
+
+  background: var(--color-surface);
+  border-bottom: var(--border-default);
+}
+
+.party-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: var(--party-header-height);
+
+  gap: var(--space-3);
+}
+
+/* ----------------------------------------------------------
+   3. Brand
+   ---------------------------------------------------------- */
+
+.party-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  min-width: 0;
+
+  gap: var(--space-3);
+
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.party-brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  color: var(--color-ink);
+  background: var(--color-yellow);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  box-shadow: var(--shadow-sm);
+
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.party-brand-name {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.party-brand:active .party-brand-mark {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------
+   4. Shared navigation links
+   ---------------------------------------------------------- */
+
+.party-navigation {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-2);
+}
+
+.party-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  color: var(--color-muted);
+  background: transparent;
+
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
+
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.party-nav-link svg {
+  display: block;
+  flex-shrink: 0;
+
+  width: 22px;
+  height: 22px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.party-nav-link.is-active {
+  color: var(--color-ink);
+  background: var(--color-blue);
+
+  border-color: var(--border-color);
+}
+
+/* ----------------------------------------------------------
+   5. Logout button
+   ---------------------------------------------------------- */
+
+.party-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  min-width: 40px;
+  min-height: 40px;
+
+  padding-inline: var(--space-2);
+
+  gap: var(--space-2);
+
+  color: var(--color-ink);
+  background: var(--color-surface);
+
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+
+  box-shadow: var(--shadow-sm);
+
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: var(--font-weight-bold);
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.party-logout svg {
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.party-logout span {
+  display: none;
+}
+
+.party-logout:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.party-logout:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------
+   6. Mobile navigation
+   ---------------------------------------------------------- */
+
+@media (max-width: 899px) {
+  .party-navigation {
+    position: fixed;
+    z-index: 40;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+
+    min-height: calc(
+      var(--party-navigation-height) +
+      env(safe-area-inset-bottom, 0px)
+    );
+
+    padding-top: var(--space-2);
+
+    padding-right: max(
+      var(--space-2),
+      env(safe-area-inset-right, 0px)
+    );
+
+    padding-bottom: calc(
+      var(--space-2) +
+      env(safe-area-inset-bottom, 0px)
+    );
+
+    padding-left: max(
+      var(--space-2),
+      env(safe-area-inset-left, 0px)
+    );
+
+    background: var(--color-surface);
+    border-top: var(--border-default);
+  }
+
+  .party-nav-link {
+    flex: 1 1 0;
+
+    min-height: 54px;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: var(--space-1);
+
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .party-nav-link span {
+    white-space: nowrap;
+  }
+
+  .app-shell > .main-content {
+    padding-bottom: calc(
+      var(--party-navigation-height) +
+      env(safe-area-inset-bottom, 0px) +
+      var(--space-3)
+    );
+  }
+}
+
+/* ----------------------------------------------------------
+   7. Small mobile screens
+   ---------------------------------------------------------- */
+
+@media (max-width: 360px) {
+  .party-brand {
+    gap: var(--space-2);
+  }
+
+  .party-brand-name {
+    font-size: 1.1rem;
+  }
+
+  .party-navigation {
+    gap: var(--space-1);
+  }
+
+  .party-nav-link {
+    font-size: 0.66rem;
+  }
+}
+
+/* ----------------------------------------------------------
+   8. Desktop navigation
+   ---------------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .app-shell {
+    --party-header-height: 72px;
+  }
+
+  .party-header-inner {
+    gap: var(--space-5);
+  }
+
+  .party-brand {
+    margin-right: auto;
+  }
+
+  .party-brand-mark {
+    width: 40px;
+    height: 40px;
+
+    font-size: 1.9rem;
+  }
+
+  .party-brand-name {
+    font-size: 1.45rem;
+  }
+
+  .party-navigation {
+    position: static;
+
+    flex-direction: row;
+
+    gap: var(--space-2);
+  }
+
+  .party-nav-link {
+    min-height: 42px;
+
+    padding-inline: var(--space-3);
+
+    gap: var(--space-2);
+
+    font-size: 0.9rem;
+  }
+
+  .party-nav-link svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .party-logout {
+    padding-inline: var(--space-3);
+  }
+
+  .party-logout span {
+    display: inline;
+  }
+
+  .app-shell > .main-content {
+    padding-bottom: 0;
+  }
+}
+
+/* ----------------------------------------------------------
+   9. Desktop hover states
+   ---------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .party-nav-link:not(.is-active):hover {
+    color: var(--color-ink);
+    background: var(--color-surface-soft);
+
+    border-color: var(--border-color);
+  }
+
+  .party-logout:hover:not(:disabled) {
+    background: var(--color-red);
+  }
+}
+
+/* ----------------------------------------------------------
+   10. Immersive game mode
+   ---------------------------------------------------------- */
+
+.app-shell.is-playing > .main-content {
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  padding-bottom: 0;
+}
+
+.app-shell.is-playing .play-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
