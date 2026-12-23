@@ -15,12 +15,16 @@ import {
   Check,
   RotateCcw,
   Trophy,
+  Volume2,
+  VolumeX,
 } from "lucide-vue-next"
 
 import { api } from "@/api/http"
 
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
+import GameCard from "@/components/GameCard.vue"
+import QuestionTimer from "@/components/QuestionTimer.vue"
 
 import type {
   GameData,
@@ -53,6 +57,13 @@ const seenQuestions = ref<Set<string>>(
 const loading = ref(true)
 const finished = ref(false)
 const error = ref("")
+const soundEnabled = ref(true)
+const activeTimer = computed(() => {
+  const question = currentQuestion.value
+  const duration = question?.effective_time_limit_seconds
+  return question?.has_timer && typeof duration === "number" && Number.isFinite(duration) && duration > 0 ? duration : null
+})
+const hasTimedCards = computed(() => game.value?.questions.some((question) => question.has_timer) ?? false)
 
 let requestVersion = 0
 
@@ -324,6 +335,13 @@ onBeforeUnmount(() => {
         {{ game?.name ?? "Partie" }}
       </h1>
 
+      <button v-if="hasTimedCards" type="button" class="button button-ghost game-back"
+        :aria-label="soundEnabled ? 'Désactiver le son du chronomètre' : 'Activer le son du chronomètre'"
+        :aria-pressed="soundEnabled" @click="soundEnabled = !soundEnabled">
+        <Volume2 v-if="soundEnabled" aria-hidden="true" />
+        <VolumeX v-else aria-hidden="true" />
+      </button>
+
     </header>
 
     <!-- Loading -->
@@ -478,27 +496,12 @@ onBeforeUnmount(() => {
 
       </div>
 
-      <!-- Question card -->
+      <GameCard :key="currentQuestion.id" :question="currentQuestion" />
 
-      <div
-        :key="currentQuestion.id"
-        class="game-question-card"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-
-        <img
-          v-if="currentQuestion.image"
-          class="game-question-image"
-          :src="currentQuestion.image"
-          alt="Image associée à la question"
-        />
-
-        <h2 class="game-question-text">
-          {{ currentQuestion.text }}
-        </h2>
-
-      </div>
+      <QuestionTimer v-if="activeTimer !== null"
+        :key="currentQuestion.id + ':' + activeTimer"
+        :duration="activeTimer"
+        :sound-enabled="soundEnabled" />
 
       <!-- Game controls -->
 

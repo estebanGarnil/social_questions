@@ -40,6 +40,7 @@ class QuestionListSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "visibility",
+            "default_time_limit_seconds",
             "question_count",
             "subscriber_count",
             "visitor_count",
@@ -96,6 +97,7 @@ class QuestionListSerializer(serializers.ModelSerializer):
 class QuestionSerializer(serializers.ModelSerializer):
     author = PublicUserSerializer(read_only=True)
     question_list_id = serializers.UUIDField(source="question_list.id", read_only=True)
+    effective_time_limit_seconds = serializers.IntegerField(read_only=True, allow_null=True)
 
     class Meta:
         model = Question
@@ -104,6 +106,10 @@ class QuestionSerializer(serializers.ModelSerializer):
             "question_list_id",
             "author",
             "text",
+            "answer",
+            "has_timer",
+            "time_limit_seconds",
+            "effective_time_limit_seconds",
             "image",
             "position",
             "created_at",
@@ -116,6 +122,25 @@ class QuestionSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def validate(self, attrs):
+        instance = self.instance
+        duration = attrs.get("time_limit_seconds", getattr(instance, "time_limit_seconds", None))
+        enabled = attrs.get("has_timer", getattr(instance, "has_timer", False))
+
+        if "has_timer" not in attrs and attrs.get("time_limit_seconds") is not None:
+            enabled = True
+            attrs["has_timer"] = True
+
+        if not enabled:
+            if attrs.get("time_limit_seconds") is not None:
+                raise serializers.ValidationError({
+                    "time_limit_seconds": "Activez le chronomètre ou laissez la durée vide."
+                })
+            if duration is not None:
+                attrs["time_limit_seconds"] = None
+
+        return attrs
 
     def create(self, validated_data: dict) -> Question:
         question_list = self.context["question_list"]

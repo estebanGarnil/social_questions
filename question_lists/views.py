@@ -359,7 +359,7 @@ class QuestionCollectionView(QuestionListMixin, generics.ListCreateAPIView):
         question_list = self.get_question_list()
         return (
             question_list.questions.filter(is_active=True)
-            .select_related("author")
+            .select_related("author", "question_list")
             .order_by("position", "created_at")
         )
 
@@ -391,7 +391,7 @@ class QuestionDetailView(QuestionListMixin, generics.RetrieveUpdateDestroyAPIVie
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        return self.get_question_list().questions.filter(is_active=True).select_related("author")
+        return self.get_question_list().questions.filter(is_active=True).select_related("author", "question_list")
 
     def _can_modify(self, question: Question) -> bool:
         return question.author_id == self.request.user.id or question.question_list.can_administer(

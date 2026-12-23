@@ -1,0 +1,26 @@
+{
+  "slug": "quiz-demo-enriched",
+  "name": "Quiz de démonstration",
+  "description": "Exemple de cartes enrichies.",
+  "visibility": "private",
+  "show_on_home": false,
+  "color": "purple",
+  "icon": "brain",
+  "default_time_limit_seconds": 10,
+  "questions": [
+    "Quel est ton meilleur souvenir de soirée ?",
+    {
+      "text": "Quelle est la capitale du Canada ?",
+      "answer": "Ottawa"
+    },
+    {
+      "text": "Cite cinq pays d’Asie.",
+      "has_timer": true
+    },
+    {
+      "text": "Combien de cœurs possède une pieuvre ?",
+      "answer": "Trois",
+      "time_limit_seconds": 15
+    }
+  ]
+}

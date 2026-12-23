@@ -25,6 +25,7 @@ export interface QuestionList {
   name: string
   description: string
   visibility: "public" | "private"
+  default_time_limit_seconds: number
   question_count: number
   subscriber_count: number
   visitor_count: number
@@ -40,6 +41,10 @@ export interface Question {
   question_list_id: string
   author: UserSummary
   text: string
+  answer: string
+  has_timer: boolean
+  time_limit_seconds: number | null
+  effective_time_limit_seconds: number | null
   image: string | null
   position: number
   created_at: string
