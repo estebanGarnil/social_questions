@@ -173,7 +173,8 @@ watch(
           <div
             v-if="
               item.visibility === 'private' ||
-              authorName
+              authorName ||
+              (!item.owner)
             "
             class="card-topline"
           >
@@ -185,10 +186,12 @@ watch(
               Privée
             </span>
 
-            <span v-if="authorName">
+            <span v-if="item.owner && authorName">
               Créée par
               <UserLink :user="item.owner" />
             </span>
+
+            <span v-else-if="!item.owner">Compte supprimé</span>
 
           </div>
 
@@ -283,3 +286,4 @@ watch(
 
   </div>
 </template>
+

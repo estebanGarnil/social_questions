@@ -24,6 +24,7 @@ import {
 import { api } from "@/api/http"
 
 import ErrorNotice from "@/components/ErrorNotice.vue"
+import AccountPrivacyPanel from "@/components/AccountPrivacyPanel.vue"
 import LoadingState from "@/components/LoadingState.vue"
 
 import { useAuthStore } from "@/stores/auth"
@@ -1139,6 +1140,8 @@ watch(
 
       </details>
 
+
+      <AccountPrivacyPanel />
 
       <!-- Session -->
 

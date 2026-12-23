@@ -24,7 +24,7 @@ class QuestionListSummarySerializer(serializers.ModelSerializer):
 
 
 class QuestionListSerializer(serializers.ModelSerializer):
-    owner = PublicUserSerializer(read_only=True)
+    owner = PublicUserSerializer(read_only=True, allow_null=True)
     question_count = serializers.SerializerMethodField()
     subscriber_count = serializers.SerializerMethodField()
     visitor_count = serializers.SerializerMethodField()
@@ -95,7 +95,7 @@ class QuestionListSerializer(serializers.ModelSerializer):
 
 
 class QuestionSerializer(serializers.ModelSerializer):
-    author = PublicUserSerializer(read_only=True)
+    author = PublicUserSerializer(read_only=True, allow_null=True)
     question_list_id = serializers.UUIDField(source="question_list.id", read_only=True)
     effective_time_limit_seconds = serializers.IntegerField(read_only=True, allow_null=True)
 
@@ -256,3 +256,4 @@ class ExplorationDetailSerializer(ExplorationSerializer):
 
     class Meta(ExplorationSerializer.Meta):
         fields = ExplorationSerializer.Meta.fields + ("question_views",)
+

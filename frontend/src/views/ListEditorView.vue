@@ -634,7 +634,7 @@ async function addBulkQuestions() {
 function canModifyQuestion(question: Question) {
   return (
     canAdminister.value ||
-    question.author.id === auth.user?.id
+    Boolean(auth.user && question.author?.id === auth.user.id)
   )
 }
 
@@ -1527,12 +1527,12 @@ async function deleteList() {
 
                     <span
                       v-if="
-                        question.author.id !== auth.user?.id &&
-                        question.author.display_name
+                        question.author?.id !== auth.user?.id &&
+                        question.author?.display_name
                       "
                       class="list-editor-author"
                     >
-                      Par {{ question.author.display_name }}
+                      Par {{ question.author?.display_name }}
                     </span>
 
                   </div>
@@ -1758,3 +1758,4 @@ async function deleteList() {
 
   </div>
 </template>
+

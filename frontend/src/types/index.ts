@@ -21,7 +21,7 @@ export interface ListProgress {
 
 export interface QuestionList {
   id: string
-  owner: UserSummary
+  owner: UserSummary | null
   name: string
   description: string
   visibility: "public" | "private"
@@ -39,7 +39,7 @@ export interface QuestionList {
 export interface Question {
   id: string
   question_list_id: string
-  author: UserSummary
+  author: UserSummary | null
   text: string
   answer: string
   has_timer: boolean
@@ -98,3 +98,4 @@ export interface PickQuestionResponse {
 export function unwrapResults<T>(data: PaginatedResponse<T> | T[]): T[] {
   return Array.isArray(data) ? data : data.results
 }
+
