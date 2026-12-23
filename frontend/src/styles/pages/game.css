@@ -56,6 +56,10 @@
   --game-color: var(--color-red);
 }
 
+.game-page[data-color="scarlet"] {
+  --game-color: var(--color-scarlet);
+}
+
 .game-page[data-color="purple"] {
   --game-color: var(--color-purple);
 }

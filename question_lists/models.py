@@ -39,6 +39,7 @@ class QuestionList(TimeStampedUUIDModel):
         GREEN = "green", "Vert"
         YELLOW = "yellow", "Jaune"
         RED = "red", "Corail"
+        SCARLET = "scarlet", "Rouge vif"
         PURPLE = "purple", "Violet"
         ORANGE = "orange", "Orange"
 

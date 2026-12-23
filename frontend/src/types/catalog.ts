@@ -6,6 +6,7 @@ export type CatalogColor =
   | "green"
   | "yellow"
   | "red"
+  | "scarlet"
   | "purple"
   | "orange"
 

@@ -47,6 +47,10 @@
   --catalog-color: var(--color-red);
 }
 
+.catalog-card[data-color="scarlet"] {
+  --catalog-color: var(--color-scarlet);
+}
+
 .catalog-card[data-color="purple"] {
   --catalog-color: var(--color-purple);
 }
