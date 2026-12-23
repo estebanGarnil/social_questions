@@ -11,7 +11,8 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY . .
-RUN chmod +x /app/docker/backend/entrypoint.sh
+RUN chmod -R a+rX /app \
+    && chmod +x /app/docker/backend/entrypoint.sh
 
 FROM base AS development
 ENTRYPOINT ["/app/docker/backend/entrypoint.sh"]
