@@ -3,9 +3,15 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+
+
+DEFAULT_TIMER_SECONDS = 10
+MAX_TIMER_SECONDS = 3600
+MAX_ANSWER_LENGTH = 4000
 
 
 class TimeStampedUUIDModel(models.Model):
@@ -56,6 +62,10 @@ class QuestionList(TimeStampedUUIDModel):
 
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    default_time_limit_seconds = models.PositiveIntegerField(
+        default=DEFAULT_TIMER_SECONDS,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_TIMER_SECONDS)],
+    )
 
     visibility = models.CharField(
         max_length=10,
@@ -255,6 +265,13 @@ class Question(TimeStampedUUIDModel):
     )
 
     text = models.TextField()
+    answer = models.TextField(blank=True, default="", max_length=MAX_ANSWER_LENGTH)
+    has_timer = models.BooleanField(default=False)
+    time_limit_seconds = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_TIMER_SECONDS)],
+    )
 
     image = models.ImageField(
         upload_to="questions/%Y/%m/",
@@ -275,6 +292,21 @@ class Question(TimeStampedUUIDModel):
                 fields=("question_list", "is_active", "position"),
             ),
         ]
+
+    @property
+    def effective_time_limit_seconds(self) -> int | None:
+        if not self.has_timer:
+            return None
+        if self.time_limit_seconds is not None:
+            return self.time_limit_seconds
+        return self.question_list.default_time_limit_seconds
+
+    def clean(self) -> None:
+        super().clean()
+        if not self.has_timer and self.time_limit_seconds is not None:
+            raise ValidationError({
+                "time_limit_seconds": "Activez le chronomètre ou laissez la durée vide."
+            })
 
     def __str__(self) -> str:
         return self.text[:80]

@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Max
 
-from .models import Question, QuestionList
+from .models import MAX_ANSWER_LENGTH, MAX_TIMER_SECONDS, Question, QuestionList
 
 
 MAX_FILE_SIZE = 2 * 1024 * 1024
@@ -24,6 +24,7 @@ ALLOWED_FIELDS = {
     "color",
     "icon",
     "questions",
+    "default_time_limit_seconds",
 }
 
 
@@ -31,7 +32,7 @@ ALLOWED_FIELDS = {
 class OfficialListData:
     slug: str
     metadata: dict
-    questions: list[str]
+    questions: list[dict]
 
 
 @dataclass
@@ -204,6 +205,14 @@ def parse_official_list(uploaded_file) -> OfficialListData:
 
         metadata["icon"] = icon
 
+    if "default_time_limit_seconds" in payload:
+        duration = payload["default_time_limit_seconds"]
+        if type(duration) is not int or not 1 <= duration <= MAX_TIMER_SECONDS:
+            raise ValidationError(
+                f"La durée par défaut doit être comprise entre 1 et {MAX_TIMER_SECONDS} secondes."
+            )
+        metadata["default_time_limit_seconds"] = duration
+
     # Questions
 
     questions = payload.get("questions")
@@ -223,25 +232,44 @@ def parse_official_list(uploaded_file) -> OfficialListData:
     validated_questions = []
 
     for index, question in enumerate(questions, start=1):
-        if not isinstance(question, str):
-            raise ValidationError(
-                f"La question n°{index} doit être "
-                "une chaîne de caractères."
-            )
+        label = f"La question n°{index}"
+        if isinstance(question, str):
+            question = {"text": question}
+        if not isinstance(question, dict):
+            raise ValidationError(f"{label} doit être une chaîne ou un objet.")
 
-        question = question.strip()
+        unknown = set(question) - {"text", "answer", "has_timer", "time_limit_seconds"}
+        if unknown:
+            raise ValidationError(f"{label} contient des champs inconnus : " + ", ".join(sorted(unknown)))
 
-        if not question:
-            raise ValidationError(
-                f"La question n°{index} est vide."
-            )
+        text = question.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise ValidationError(f"{label} doit contenir un texte non vide.")
+        if len(text.strip()) > MAX_QUESTION_LENGTH:
+            raise ValidationError(f"{label} est trop longue.")
 
-        if len(question) > MAX_QUESTION_LENGTH:
-            raise ValidationError(
-                f"La question n°{index} est trop longue."
-            )
+        answer = question.get("answer", "")
+        if not isinstance(answer, str) or len(answer.strip()) > MAX_ANSWER_LENGTH:
+            raise ValidationError(f"La réponse de la question n°{index} est invalide.")
 
-        validated_questions.append(question)
+        duration = question.get("time_limit_seconds")
+        if duration is not None and (
+            type(duration) is not int or not 1 <= duration <= MAX_TIMER_SECONDS
+        ):
+            raise ValidationError(f"La durée de la question n°{index} doit être comprise entre 1 et {MAX_TIMER_SECONDS} secondes.")
+
+        has_timer = question.get("has_timer", duration is not None)
+        if type(has_timer) is not bool:
+            raise ValidationError(f"has_timer doit être true ou false pour la question n°{index}.")
+        if not has_timer and duration is not None:
+            raise ValidationError(f"Activez le chronomètre de la question n°{index} ou laissez sa durée vide.")
+
+        validated_questions.append({
+            "text": text.strip(),
+            "answer": answer.strip(),
+            "has_timer": has_timer,
+            "time_limit_seconds": duration,
+        })
 
     return OfficialListData(
         slug=slug,
@@ -336,8 +364,8 @@ def import_official_list(
 
     # Import new questions only
 
-    for text in data.questions:
-        normalized = normalize_question(text)
+    for card in data.questions:
+        normalized = normalize_question(card["text"])
 
         if normalized in existing_texts:
             skipped_count += 1
@@ -347,8 +375,8 @@ def import_official_list(
             Question(
                 question_list=question_list,
                 author=user,
-                text=text,
                 position=next_position,
+                **card,
             )
         )
 

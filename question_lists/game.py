@@ -11,12 +11,18 @@ from .selectors import accessible_question_lists
 
 
 class GameQuestionSerializer(serializers.ModelSerializer):
+    effective_time_limit_seconds = serializers.IntegerField(read_only=True, allow_null=True)
+
     class Meta:
         model = Question
 
         fields = (
             "id",
             "text",
+            "answer",
+            "has_timer",
+            "time_limit_seconds",
+            "effective_time_limit_seconds",
             "image",
         )
 
@@ -58,6 +64,7 @@ class GameView(APIView):
         questions = (
             question_list.questions
             .filter(is_active=True)
+            .select_related("question_list")
             .order_by("position", "created_at", "id")
         )
 

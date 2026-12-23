@@ -80,6 +80,7 @@ class QuestionListAdmin(admin.ModelAdmin):
                     "name",
                     "description",
                     "visibility",
+                    "default_time_limit_seconds",
                 )
             },
         ),
@@ -206,12 +207,14 @@ class QuestionListAdmin(admin.ModelAdmin):
 class QuestionAdmin(admin.ModelAdmin):
     list_display = (
         "short_text",
+        "has_timer",
+        "time_limit_seconds",
         "question_list",
         "author",
         "is_active",
     )
 
-    list_filter = ("is_active",)
+    list_filter = ("is_active", "has_timer")
 
     search_fields = (
         "text",
