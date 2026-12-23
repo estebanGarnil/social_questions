@@ -125,6 +125,8 @@ REST_FRAMEWORK = {
         "register": "5/hour",
         "login": "10/min",
         "token_refresh": "30/min",
+        "account_delete": "5/hour",
+        "account_export": "10/hour",
     },
     "NUM_PROXIES": int(os.getenv("DJANGO_NUM_PROXIES", "1")),
 }
@@ -183,3 +185,4 @@ SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+

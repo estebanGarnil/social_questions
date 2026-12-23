@@ -58,6 +58,8 @@ class QuestionList(TimeStampedUUIDModel):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="owned_question_lists",
     )
 
@@ -262,6 +264,8 @@ class Question(TimeStampedUUIDModel):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="authored_questions",
     )
 
@@ -441,3 +445,4 @@ class QuestionView(TimeStampedUUIDModel):
                     "La question doit appartenir "
                     "à la liste du parcours."
                 )
+

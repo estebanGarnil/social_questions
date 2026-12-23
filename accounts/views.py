@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.http import JsonResponse
 from django.db.models import Count
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -16,7 +17,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from question_lists.serializers import QuestionListSerializer
 
 from .models import UserFollow
+from .privacy import delete_account, export_account
 from .serializers import (
+    DeleteAccountSerializer,
     LogoutSerializer,
     RegisterSerializer,
     UserProfileSerializer,
@@ -43,9 +46,10 @@ class RegisterView(generics.CreateAPIView):
     get=extend_schema(tags=["Authentification"], summary="Consulter mon profil"),
     patch=extend_schema(tags=["Authentification"], summary="Modifier mon profil"),
     put=extend_schema(tags=["Authentification"], summary="Remplacer mon profil"),
-    delete=extend_schema(tags=["Authentification"], summary="Désactiver mon compte"),
+    delete=extend_schema(tags=["Authentification"], summary="Supprimer mon compte", request=DeleteAccountSerializer, responses={204: None}),
 )
 class MeView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated]
     serializer_class = UserSerializer
 
     def get_object(self):
@@ -54,9 +58,32 @@ class MeView(generics.RetrieveUpdateDestroyAPIView):
             following_count=Count("following_relations", distinct=True),
         ).get(pk=self.request.user.pk)
 
-    def perform_destroy(self, instance) -> None:
-        instance.is_active = False
-        instance.save(update_fields=("is_active",))
+    def get_throttles(self):
+        if self.request.method == "DELETE":
+            self.throttle_scope = "account_delete"
+            return [ScopedRateThrottle()]
+        return super().get_throttles()
+
+    def destroy(self, request, *args, **kwargs):
+        serializer = DeleteAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        delete_account(user_id=request.user.pk, password=serializer.validated_data["password"])
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+@extend_schema(tags=["Authentification"], summary="Exporter mes données personnelles", responses={200: dict})
+class AccountExportView(generics.GenericAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "account_export"
+
+    def get(self, request):
+        response = JsonResponse(export_account(request.user), json_dumps_params={"ensure_ascii": False, "indent": 2})
+        response["Cache-Control"] = "private, no-store"
+        response["Content-Disposition"] = 'attachment; filename="dancefloor-mes-donnees.json"'
+        return response
 
 
 @extend_schema_view(
@@ -221,3 +248,4 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             context={"request": request},
         )
         return Response(serializer.data)
+

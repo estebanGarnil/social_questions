@@ -83,7 +83,7 @@ function resetProgress() {
       <section>
         <h2>2. Compte utilisateur</h2>
         <p>L’utilisateur s’engage à utiliser une adresse électronique valide et à protéger ses identifiants. Il peut utiliser un pseudonyme ; le nom affiché est visible publiquement. L’accès à un compte peut être suspendu en cas d’utilisation abusive ou de risque pour la sécurité.</p>
-        <p>Une demande d’effacement de compte peut être adressée à l’éditeur selon les modalités de la <RouterLink :to="{ name: 'privacy' }">politique de confidentialité</RouterLink>.</p>
+        <p>Le compte peut être supprimé depuis Mon espace, après confirmation du mot de passe. Une demande complémentaire d’effacement peut être adressée à l’éditeur selon les modalités de la <RouterLink :to="{ name: 'privacy' }">politique de confidentialité</RouterLink>.</p>
       </section>
       <section>
         <h2>3. Participation libre</h2>
@@ -142,7 +142,7 @@ function resetProgress() {
       <section>
         <h2>5. Conservation des données</h2>
         <ul>
-          <li>Les données du compte et les contributions sont conservées pour fournir le service et administrer les listes. En cas de demande d’effacement ou de clôture, les données sont examinées en fonction des droits des personnes, des contributions collaboratives et des obligations légales applicables. La désactivation d’un compte ne vaut pas nécessairement effacement des données.</li>
+          <li>Les données du compte sont conservées pour fournir le service. Lors de la suppression du compte, le compte et ses relations sont supprimés de la base active, ainsi que ses listes privées et les listes déjà retirées. Les listes publiques actives et les questions conservées restent disponibles sans attribution au compte supprimé. Un contenu restant peut toutefois comporter des informations identifiantes ; tu peux demander son retrait. Les copies de sauvegarde et journaux sont soumis à leurs propres durées de conservation.</li>
           <li>Les jetons d’accès sont valides 15 minutes ; les jetons de renouvellement sont valides 7 jours et peuvent être renouvelés lors de l’utilisation du service. Ces durées de validité ne sont pas des durées de purge des données en base.</li>
           <li>Les journaux techniques sont conservés selon les besoins de sécurité et d’exploitation et la rotation configurée sur le serveur. Les données nécessaires à un incident, à une obligation légale ou à une contestation peuvent faire l’objet d’une conservation adaptée.</li>
           <li>Les échanges de contact sont conservés le temps nécessaire au traitement de la demande puis, si nécessaire, à la gestion d’un différend ou au respect des obligations applicables.</li>
@@ -169,7 +169,7 @@ function resetProgress() {
       <section>
         <h2>7. Tes droits</h2>
         <p>Selon les conditions prévues par le RGPD, tu peux demander l’accès à tes données, leur rectification, leur effacement, leur limitation ou leur portabilité et t’opposer aux traitements fondés sur l’intérêt légitime. Si un traitement repose sur le consentement, tu peux le retirer à tout moment. Le service ne prévoit pas de décision automatisée produisant des effets juridiques ou similaires.</p>
-        <p>Écris à <a :href="emailLink">{{ email }}</a> en précisant ta demande. Si nécessaire, des éléments proportionnés pourront être demandés pour vérifier ton identité. Une réponse est apportée dans un délai d’un mois, prolongeable dans les conditions prévues par le RGPD.</p>
+        <p>Dans Mon espace, tu peux télécharger un export JSON de tes données de compte et demander la suppression de celui-ci. Pour les données non incluses dans cet export (notamment les fichiers images et données techniques), ou pour exercer d’autres droits, écris à <a :href="emailLink">{{ email }}</a> en précisant ta demande. Si nécessaire, des éléments proportionnés pourront être demandés pour vérifier ton identité. Une réponse est apportée dans un délai d’un mois, prolongeable dans les conditions prévues par le RGPD.</p>
         <p>Tu peux adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">CNIL</a>.</p>
       </section>
       <section>
@@ -285,3 +285,4 @@ function resetProgress() {
   }
 }
 </style>
+
