@@ -135,6 +135,14 @@ async function submit() {
       />
 
 
+      <p class="registration-legal-notice">
+        Réservé aux personnes majeures (18 ans et plus).
+        Avant de créer ton compte, consulte nos
+        <RouterLink :to="{ name: 'terms' }" target="_blank" rel="noopener">CGU</RouterLink>
+        et notre
+        <RouterLink :to="{ name: 'privacy' }" target="_blank" rel="noopener">politique de confidentialité</RouterLink>.
+      </p>
+
       <!-- Form -->
 
       <form
@@ -293,3 +301,19 @@ async function submit() {
 
   </div>
 </template>
+
+<style scoped>
+.registration-legal-notice {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin: 0;
+}
+.registration-legal-notice a {
+  color: var(--color-blue-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+</style>
+

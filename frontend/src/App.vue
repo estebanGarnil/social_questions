@@ -4,6 +4,7 @@ import { computed } from "vue"
 import { useRoute } from "vue-router"
 
 import AppHeader from "@/components/AppHeader.vue"
+import LegalFooter from "@/components/LegalFooter.vue"
 
 const route = useRoute()
 
@@ -21,6 +22,8 @@ const isPlaying = computed(() =>
 
     <main class="main-content">
       <RouterView />
+      <LegalFooter v-if="!isPlaying" />
     </main>
   </div>
 </template>
+

@@ -8,6 +8,26 @@ const router = createRouter({
 
   routes: [
     {
+      path: "/mentions-legales",
+      name: "legal-notice",
+      component: () => import("@/views/LegalView.vue"),
+    },
+    {
+      path: "/cgu",
+      name: "terms",
+      component: () => import("@/views/LegalView.vue"),
+    },
+    {
+      path: "/confidentialite",
+      name: "privacy",
+      component: () => import("@/views/LegalView.vue"),
+    },
+    {
+      path: "/contact",
+      name: "contact",
+      component: () => import("@/views/LegalView.vue"),
+    },
+    {
       path: "/",
       name: "home",
       component: () => import("@/views/HomeView.vue"),
@@ -95,3 +115,4 @@ router.beforeEach((to) => {
 })
 
 export default router
+
