@@ -1,7 +1,11 @@
 export const DEFAULT_TIMER_SECONDS = 10
 export const MAX_TIMER_SECONDS = 3600
+export const MAX_CHOICE_LENGTH = 300
 
 export interface QuestionOptionsDraft {
+  hasChoices: boolean
+  choiceA: string
+  choiceB: string
   hasAnswer: boolean
   answer: string
   hasTimer: boolean
@@ -10,12 +14,13 @@ export interface QuestionOptionsDraft {
 
 export interface QuestionOptionsPayload {
   answer: string
+  choices: string[]
   has_timer: boolean
   time_limit_seconds: number | null
 }
 
 export function emptyQuestionOptions(): QuestionOptionsDraft {
-  return { hasAnswer: false, answer: "", hasTimer: false, duration: "" }
+  return { hasChoices: false, choiceA: "", choiceB: "", hasAnswer: false, answer: "", hasTimer: false, duration: "" }
 }
 
 export function validDuration(value: unknown): value is number {
@@ -24,12 +29,16 @@ export function validDuration(value: unknown): value is number {
 }
 
 export function validOptions(draft: QuestionOptionsDraft): boolean {
-  return (!draft.hasAnswer || (!!draft.answer.trim() && draft.answer.trim().length <= 4000)) &&
+  const choices = [draft.choiceA.trim(), draft.choiceB.trim()]
+  const comparable = choices.map(value => value.replace(/\s+/gu, " ").toLowerCase())
+  const choicesValid = !draft.hasChoices || (choices.every(value => value.length > 0 && value.length <= MAX_CHOICE_LENGTH) && comparable[0] !== comparable[1])
+  return choicesValid && (!draft.hasAnswer || (!!draft.answer.trim() && draft.answer.trim().length <= 4000)) &&
     (!draft.hasTimer || draft.duration === "" || validDuration(draft.duration))
 }
 
 export function questionOptionsPayload(draft: QuestionOptionsDraft): QuestionOptionsPayload {
   return {
+    choices: draft.hasChoices ? [draft.choiceA.trim(), draft.choiceB.trim()] : [],
     answer: draft.hasAnswer ? draft.answer.trim() : "",
     has_timer: draft.hasTimer,
     time_limit_seconds: draft.hasTimer && validDuration(draft.duration) ? draft.duration : null,
@@ -37,6 +46,7 @@ export function questionOptionsPayload(draft: QuestionOptionsDraft): QuestionOpt
 }
 
 export function appendQuestionOptions(form: FormData, options: QuestionOptionsPayload): void {
+  form.append("choices", JSON.stringify(options.choices))
   form.append("answer", options.answer)
   form.append("has_timer", String(options.has_timer))
   // DRF multipart accepts an empty value for a nullable integer.

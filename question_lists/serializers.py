@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Max
 from rest_framework import serializers
 
 from accounts.serializers import PublicUserSerializer, UserProfileSerializer
 
+from .choices import normalize_choices
 from .models import (
     Collaboration,
     Exploration,
@@ -95,6 +97,7 @@ class QuestionListSerializer(serializers.ModelSerializer):
 
 
 class QuestionSerializer(serializers.ModelSerializer):
+    choices = serializers.JSONField(required=False)
     author = PublicUserSerializer(read_only=True, allow_null=True)
     question_list_id = serializers.UUIDField(source="question_list.id", read_only=True)
     effective_time_limit_seconds = serializers.IntegerField(read_only=True, allow_null=True)
@@ -107,6 +110,7 @@ class QuestionSerializer(serializers.ModelSerializer):
             "author",
             "text",
             "answer",
+            "choices",
             "has_timer",
             "time_limit_seconds",
             "effective_time_limit_seconds",
@@ -122,6 +126,12 @@ class QuestionSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def validate_choices(self, value):
+        try:
+            return normalize_choices(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages) from error
 
     def validate(self, attrs):
         instance = self.instance

@@ -20,6 +20,7 @@ class GameQuestionSerializer(serializers.ModelSerializer):
             "id",
             "text",
             "answer",
+            "choices",
             "has_timer",
             "time_limit_seconds",
             "effective_time_limit_seconds",

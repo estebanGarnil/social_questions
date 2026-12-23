@@ -4,6 +4,8 @@ import type { GameQuestion } from "@/types/game"
 
 const props = defineProps<{ question: GameQuestion }>()
 const flipped = ref(false)
+const choices = computed(() => props.question.choices?.length === 2 ? props.question.choices : [])
+const frontLabel = computed(() => [props.question.text, ...choices.value].join(". "))
 const hasAnswer = computed(() => Boolean(props.question.answer?.trim()))
 
 function flip() {
@@ -16,16 +18,22 @@ function flip() {
     <img v-if="question.image" class="game-question-image" :src="question.image"
       alt="Image associée à la question" />
     <h2 class="game-question-text">{{ question.text }}</h2>
+    <span v-if="choices.length === 2" class="game-card-choices">
+      <span v-for="(choice, index) in choices" :key="index" class="game-card-choice">{{ choice }}</span>
+    </span>
   </div>
 
   <button v-else type="button" class="game-card-flip" :class="{ 'is-flipped': flipped }"
-    :aria-label="flipped ? 'Réponse : ' + question.answer + '. Revoir la question.' : 'Question : ' + question.text + '. Afficher la réponse.'"
+    :aria-label="flipped ? 'Réponse : ' + question.answer + '. Revoir la question.' : 'Question : ' + frontLabel + '. Afficher la réponse.'"
     @click="flip">
     <span class="game-card-rotator">
       <span class="game-card-face game-card-front" aria-hidden="true">
         <span class="game-card-face-label">Question</span>
         <img v-if="question.image" class="game-question-image" :src="question.image" alt="" />
         <span class="game-question-text">{{ question.text }}</span>
+        <span v-if="choices.length === 2" class="game-card-choices">
+          <span v-for="(choice, index) in choices" :key="index" class="game-card-choice">{{ choice }}</span>
+        </span>
         <span class="game-card-hint">↻ Retourner la carte</span>
       </span>
       <span class="game-card-face game-card-back" aria-hidden="true">
@@ -39,6 +47,31 @@ function flip() {
 
 <style scoped>
 .game-question-card { white-space: pre-wrap; }
+.game-card-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%;
+  gap: var(--space-3);
+}
+.game-card-choice {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 84px;
+  padding: clamp(8px, 2vw, 22px);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+  background: #a8d7f6;
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 3.8vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.game-card-choice:nth-child(2) { background: #f4a6a6; }
 
 .game-card-flip {
   flex: 1;

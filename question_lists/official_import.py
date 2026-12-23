@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Max
 
+from .choices import normalize_choices
 from .models import MAX_ANSWER_LENGTH, MAX_TIMER_SECONDS, Question, QuestionList
 
 
@@ -47,6 +48,11 @@ def normalize_question(text: str) -> str:
     """Normalize text for duplicate detection."""
 
     return " ".join(text.split()).casefold()
+
+
+def card_key(text, choices):
+    # Reversed choices represent the same dilemma, not a new card.
+    return normalize_question(text), tuple(sorted(normalize_question(choice) for choice in choices))
 
 
 def parse_official_list(uploaded_file) -> OfficialListData:
@@ -238,7 +244,7 @@ def parse_official_list(uploaded_file) -> OfficialListData:
         if not isinstance(question, dict):
             raise ValidationError(f"{label} doit être une chaîne ou un objet.")
 
-        unknown = set(question) - {"text", "answer", "has_timer", "time_limit_seconds"}
+        unknown = set(question) - {"text", "answer", "has_timer", "time_limit_seconds", "choices"}
         if unknown:
             raise ValidationError(f"{label} contient des champs inconnus : " + ", ".join(sorted(unknown)))
 
@@ -247,6 +253,11 @@ def parse_official_list(uploaded_file) -> OfficialListData:
             raise ValidationError(f"{label} doit contenir un texte non vide.")
         if len(text.strip()) > MAX_QUESTION_LENGTH:
             raise ValidationError(f"{label} est trop longue.")
+
+        try:
+            choices = normalize_choices(question.get("choices", []))
+        except ValidationError as error:
+            raise ValidationError(f"{label} : " + " ".join(error.messages)) from error
 
         answer = question.get("answer", "")
         if not isinstance(answer, str) or len(answer.strip()) > MAX_ANSWER_LENGTH:
@@ -267,6 +278,7 @@ def parse_official_list(uploaded_file) -> OfficialListData:
         validated_questions.append({
             "text": text.strip(),
             "answer": answer.strip(),
+            "choices": choices,
             "has_timer": has_timer,
             "time_limit_seconds": duration,
         })
@@ -341,12 +353,9 @@ def import_official_list(
 
     existing_questions = question_list.questions.all()
 
-    existing_texts = {
-        normalize_question(text)
-        for text in existing_questions.values_list(
-            "text",
-            flat=True,
-        )
+    existing_cards = {
+        card_key(text, choices)
+        for text, choices in existing_questions.values_list("text", "choices")
     }
 
     max_position = existing_questions.aggregate(
@@ -365,9 +374,9 @@ def import_official_list(
     # Import new questions only
 
     for card in data.questions:
-        normalized = normalize_question(card["text"])
+        normalized = card_key(card["text"], card.get("choices", []))
 
-        if normalized in existing_texts:
+        if normalized in existing_cards:
             skipped_count += 1
             continue
 
@@ -380,7 +389,7 @@ def import_official_list(
             )
         )
 
-        existing_texts.add(normalized)
+        existing_cards.add(normalized)
         next_position += 1
 
     Question.objects.bulk_create(

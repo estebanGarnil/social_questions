@@ -42,6 +42,7 @@ export interface Question {
   author: UserSummary | null
   text: string
   answer: string
+  choices: string[]
   has_timer: boolean
   time_limit_seconds: number | null
   effective_time_limit_seconds: number | null
