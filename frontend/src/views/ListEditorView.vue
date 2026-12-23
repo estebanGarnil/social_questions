@@ -25,6 +25,8 @@ import { api } from "@/api/http"
 
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
+import QuestionOptionsFields from "@/components/QuestionOptionsFields.vue"
+import { DEFAULT_TIMER_SECONDS, MAX_TIMER_SECONDS, emptyQuestionOptions, validDuration, validOptions, questionOptionsPayload, appendQuestionOptions, type QuestionOptionsPayload } from "@/utils/questionOptions"
 
 import { useAuthStore } from "@/stores/auth"
 
@@ -91,6 +93,7 @@ const listForm = reactive({
   name: "",
   description: "",
   visibility: "private" as "public" | "private",
+  default_time_limit_seconds: DEFAULT_TIMER_SECONDS as number | string,
 })
 
 const isNew = computed(() => {
@@ -130,6 +133,8 @@ const isOwner = computed(() => {
    ---------------------------------------------------------- */
 
 const newQuestion = ref("")
+const newOptions = ref(emptyQuestionOptions())
+const savedDefaultDuration = computed(() => item.value?.default_time_limit_seconds ?? DEFAULT_TIMER_SECONDS)
 
 const newQuestionImage = ref<File | null>(null)
 
@@ -164,6 +169,7 @@ const validBulkInput = computed(() => {
 const editingId = ref<string | null>(null)
 
 const editText = ref("")
+const editOptions = ref(emptyQuestionOptions())
 const editImage = ref<File | null>(null)
 const removeEditImage = ref(false)
 
@@ -287,12 +293,14 @@ function syncListForm(list: QuestionList) {
   listForm.name = list.name
   listForm.description = list.description
   listForm.visibility = list.visibility
+  listForm.default_time_limit_seconds = list.default_time_limit_seconds ?? DEFAULT_TIMER_SECONDS
 }
 
 function resetListForm() {
   listForm.name = ""
   listForm.description = ""
   listForm.visibility = "private"
+  listForm.default_time_limit_seconds = DEFAULT_TIMER_SECONDS
 }
 
 function switchTab(tab: EditorTab) {
@@ -322,6 +330,7 @@ function selectEditImage(event: Event) {
 
 function resetNewQuestion() {
   newQuestion.value = ""
+  newOptions.value = emptyQuestionOptions()
   newQuestionImage.value = null
 
   if (newImageInput.value) {
@@ -463,10 +472,12 @@ watch(
    ---------------------------------------------------------- */
 
 async function saveList() {
+  if (!validDuration(listForm.default_time_limit_seconds)) return
   const payload = {
     name: listForm.name.trim(),
     description: listForm.description.trim(),
     visibility: listForm.visibility,
+    default_time_limit_seconds: listForm.default_time_limit_seconds,
   }
 
   if (!payload.name) return
@@ -521,7 +532,7 @@ async function saveList() {
 async function addQuestion() {
   const text = newQuestion.value.trim()
 
-  if (!canContribute.value || !text) return
+  if (!canContribute.value || !text || !validOptions(newOptions.value)) return
 
   const id = listId.value
 
@@ -530,6 +541,7 @@ async function addQuestion() {
       const formData = new FormData()
 
       formData.append("text", text)
+      appendQuestionOptions(formData, questionOptionsPayload(newOptions.value))
 
       if (newQuestionImage.value) {
         formData.append(
@@ -638,6 +650,12 @@ function beginQuestionEdit(question: Question) {
 
   editingId.value = question.id
   editText.value = question.text
+  editOptions.value = {
+    hasAnswer: !!question.answer?.trim(),
+    answer: question.answer ?? "",
+    hasTimer: question.has_timer ?? false,
+    duration: question.time_limit_seconds ?? "",
+  }
 
   editImage.value = null
   removeEditImage.value = false
@@ -646,6 +664,7 @@ function beginQuestionEdit(question: Question) {
 function cancelQuestionEdit() {
   editingId.value = null
   editText.value = ""
+  editOptions.value = emptyQuestionOptions()
   editImage.value = null
   removeEditImage.value = false
 }
@@ -655,6 +674,7 @@ async function saveQuestion(question: Question) {
 
   if (
     !text ||
+    !validOptions(editOptions.value) ||
     !canModifyQuestion(question)
   ) {
     return
@@ -666,15 +686,13 @@ async function saveQuestion(question: Question) {
     async () => {
       let payload:
         | FormData
-        | {
-            text: string
-            image?: null
-          }
+        | (QuestionOptionsPayload & { text: string; image?: null })
 
       if (editImage.value) {
         const formData = new FormData()
 
         formData.append("text", text)
+        appendQuestionOptions(formData, questionOptionsPayload(editOptions.value))
 
         formData.append(
           "image",
@@ -686,6 +704,7 @@ async function saveQuestion(question: Question) {
       } else {
         payload = {
           text,
+          ...questionOptionsPayload(editOptions.value),
         }
 
         if (removeEditImage.value) {
@@ -1135,6 +1154,13 @@ async function deleteList() {
               </select>
             </label>
 
+            <label>
+              Durée par défaut du chronomètre (secondes)
+              <input v-model.number="listForm.default_time_limit_seconds" type="number"
+                min="1" :max="MAX_TIMER_SECONDS" step="1" required :disabled="busy" />
+              <span class="list-editor-help">Utilisée uniquement par les questions chronométrées sans durée personnalisée.</span>
+            </label>
+
             <p class="list-editor-help">
               {{
                 listForm.visibility === "private"
@@ -1146,7 +1172,7 @@ async function deleteList() {
             <button
               type="submit"
               class="button button-primary list-editor-submit"
-              :disabled="busy || !listForm.name.trim()"
+              :disabled="busy || !listForm.name.trim() || !validDuration(listForm.default_time_limit_seconds)"
             >
               {{
                 busy
@@ -1252,6 +1278,8 @@ async function deleteList() {
               ></textarea>
             </label>
 
+            <QuestionOptionsFields v-model="newOptions" :disabled="busy" :default-duration="savedDefaultDuration" />
+
             <div class="list-editor-add-actions">
 
               <label class="list-editor-file">
@@ -1276,7 +1304,7 @@ async function deleteList() {
               <button
                 type="submit"
                 class="button button-secondary"
-                :disabled="busy || !newQuestion.trim()"
+                :disabled="busy || !newQuestion.trim() || !validOptions(newOptions)"
               >
                 <Plus
                   :size="18"
@@ -1409,6 +1437,8 @@ async function deleteList() {
                   ></textarea>
                 </label>
 
+                <QuestionOptionsFields v-model="editOptions" :disabled="busy" :default-duration="savedDefaultDuration" />
+
                 <label class="list-editor-file">
                   <span>
                     <ImagePlus
@@ -1459,7 +1489,7 @@ async function deleteList() {
                   <button
                     type="submit"
                     class="button button-secondary button-small"
-                    :disabled="busy || !editText.trim()"
+                    :disabled="busy || !editText.trim() || !validOptions(editOptions)"
                   >
                     Enregistrer
                   </button>
@@ -1487,6 +1517,13 @@ async function deleteList() {
                     <p class="list-editor-question-text">
                       {{ question.text }}
                     </p>
+
+                    <p v-if="question.answer" class="list-editor-author">
+                      Réponse : {{ question.answer }}
+                    </p>
+                    <span v-if="question.has_timer" class="list-editor-author">
+                      Chrono : {{ question.time_limit_seconds ?? savedDefaultDuration }} s
+                    </span>
 
                     <span
                       v-if="
