@@ -9,6 +9,9 @@ from django.db.models import Q
 from django.utils import timezone
 
 
+from .choices import normalize_choices
+
+
 DEFAULT_TIMER_SECONDS = 10
 MAX_TIMER_SECONDS = 3600
 MAX_ANSWER_LENGTH = 4000
@@ -270,6 +273,7 @@ class Question(TimeStampedUUIDModel):
     )
 
     text = models.TextField()
+    choices = models.JSONField(default=list, blank=True)
     answer = models.TextField(blank=True, default="", max_length=MAX_ANSWER_LENGTH)
     has_timer = models.BooleanField(default=False)
     time_limit_seconds = models.PositiveIntegerField(
@@ -308,6 +312,10 @@ class Question(TimeStampedUUIDModel):
 
     def clean(self) -> None:
         super().clean()
+        try:
+            self.choices = normalize_choices([] if self.choices is None else self.choices)
+        except ValidationError as error:
+            raise ValidationError({"choices": error.messages}) from error
         if not self.has_timer and self.time_limit_seconds is not None:
             raise ValidationError({
                 "time_limit_seconds": "Activez le chronomètre ou laissez la durée vide."

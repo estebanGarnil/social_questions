@@ -39,7 +39,7 @@ def export_account(user):
             "color", "icon", "is_official", "is_active", "created_at", "updated_at", "deleted_at",
         )),
         "authored_questions": list(Question.objects.filter(author=user).values(
-            "id", "question_list_id", "text", "answer", "has_timer", "time_limit_seconds",
+            "id", "question_list_id", "text", "answer", "choices", "has_timer", "time_limit_seconds",
             "image", "position", "is_active", "created_at", "updated_at", "deleted_at",
         )),
         "collaborations": list(Collaboration.objects.filter(user=user).values(

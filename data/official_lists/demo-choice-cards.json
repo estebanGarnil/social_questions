@@ -1,0 +1,61 @@
+{
+  "slug": "demo-cartes-choix",
+  "name": "Démo — Cartes à choix",
+  "description": "Liste de test : cartes simples, choix, réponses et chronomètres.",
+  "visibility": "public",
+  "show_on_home": false,
+  "color": "yellow",
+  "icon": "split",
+  "questions": [
+    {
+      "text": "Le lait avant ou après les céréales ?",
+      "choices": [
+        "Avant",
+        "Après"
+      ]
+    },
+    {
+      "text": "Tu préfères ?",
+      "choices": [
+        "Ne plus écouter de musique",
+        "Ne plus regarder de films"
+      ]
+    },
+    {
+      "text": "Tu préfères ?",
+      "choices": [
+        "Vivre à la montagne",
+        "Vivre au bord de la mer"
+      ]
+    },
+    {
+      "text": "Les pieuvres possèdent trois cœurs.",
+      "choices": [
+        "Vrai",
+        "Faux"
+      ],
+      "answer": "Vrai",
+      "time_limit_seconds": 5
+    },
+    {
+      "text": "Ton partenaire est toujours très proche de son ex.",
+      "choices": [
+        "Red flag",
+        "Green flag"
+      ]
+    },
+    {
+      "text": "Tu préfères choisir en cinq secondes ?",
+      "choices": [
+        "Voyager dans le passé",
+        "Voyager dans le futur"
+      ],
+      "time_limit_seconds": 5
+    },
+    "Quel est ton meilleur souvenir de vacances ?",
+    {
+      "text": "Combien de pattes a une araignée ?",
+      "answer": "Huit"
+    }
+  ]
+}
