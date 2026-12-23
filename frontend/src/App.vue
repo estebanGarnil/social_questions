@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed } from "vue"
 import { useRoute } from "vue-router"
@@ -22,8 +21,36 @@ const isPlaying = computed(() =>
 
     <main class="main-content">
       <RouterView />
-      <LegalFooter v-if="!isPlaying" />
     </main>
+
+    <LegalFooter v-if="!isPlaying" />
   </div>
 </template>
 
+<style scoped>
+.app-shell:not(.is-playing) {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell:not(.is-playing) > .main-content {
+  flex: 1 0 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding-bottom: 0;
+}
+
+@media (max-width: 899px) {
+  .app-shell:not(.is-playing) {
+    padding-bottom: calc(
+      var(--party-navigation-height) +
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+</style>
