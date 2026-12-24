@@ -1,3 +1,4 @@
+import axios from "axios"
 import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 
@@ -15,17 +16,21 @@ export const useAuthStore = defineStore("auth", () => {
   const ready = ref(false)
   const isAuthenticated = computed(() => Boolean(user.value))
 
-  async function fetchMe(): Promise<void> {
-    const response = await api.get<UserProfile>("/auth/me/")
+  async function fetchMe(timeout = 15_000): Promise<void> {
+    const response = await api.get<UserProfile>("/auth/me/", { timeout })
     user.value = response.data
   }
 
   async function initialize(): Promise<void> {
-    if (getAccessToken()) {
+    if (navigator.onLine && getAccessToken()) {
       try {
-        await fetchMe()
-      } catch {
-        clearTokens()
+        await fetchMe(5_000)
+      } catch (error) {
+        // A temporary connection failure must not sign the player out.
+        if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
+          clearTokens()
+          user.value = null
+        }
       }
     }
     ready.value = true
@@ -77,3 +82,4 @@ export const useAuthStore = defineStore("auth", () => {
     fetchMe,
   }
 })
+

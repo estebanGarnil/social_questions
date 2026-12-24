@@ -60,7 +60,7 @@ api.interceptors.response.use(
 
     original._retry = true
     refreshPromise ??= axios
-      .post("/api/auth/token/refresh/", { refresh })
+      .post("/api/auth/token/refresh/", { refresh }, { timeout: 5000 })
       .then((response) => {
         const access = response.data.access as string
         const rotatedRefresh = response.data.refresh as string | undefined
@@ -68,8 +68,11 @@ api.interceptors.response.use(
         return access
       })
       .catch((refreshError) => {
-        clearTokens()
-        window.dispatchEvent(new Event("auth-expired"))
+        // Preserve credentials on network errors and transient server failures.
+        if (axios.isAxiosError(refreshError) && [400, 401, 403].includes(refreshError.response?.status ?? 0)) {
+          clearTokens()
+          window.dispatchEvent(new Event("auth-expired"))
+        }
         throw refreshError
       })
       .finally(() => {
@@ -81,3 +84,4 @@ api.interceptors.response.use(
     return api(original)
   },
 )
+
