@@ -140,3 +140,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.catalog-official-grid,
+.catalog-community-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
