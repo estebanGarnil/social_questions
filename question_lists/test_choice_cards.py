@@ -122,3 +122,42 @@ class ChoiceCardTests(TestCase):
             with self.subTest(choices=choices):
                 with self.assertRaises(ValidationError):
                     self.parse([{"text": "Test", "choices": choices}])
+
+
+    def test_four_choices_json_and_guest_play(self):
+        result = self.api.post(self.collection, {
+            "text": "Classe ces villes.",
+            "choices": [" A ", "B", "C", "D"],
+            "answer": "B. B → A. A → D. D → C. C",
+            "has_timer": True, "time_limit_seconds": 15,
+        }, format="json")
+        self.assertEqual(result.status_code, 201, result.data)
+        self.assertEqual(result.data["choices"], ["A", "B", "C", "D"])
+        guest = APIClient().get(self.game)
+        self.assertEqual(guest.status_code, 200, guest.data)
+        card = guest.data["questions"][0]
+        self.assertEqual(card["choices"], ["A", "B", "C", "D"])
+        self.assertEqual(card["effective_time_limit_seconds"], 15)
+
+        update = self.api.patch(self.detail(result.data["id"]), {
+            "choices": json.dumps(["W", "X", "Y", "Z"]),
+        }, format="multipart")
+        self.assertEqual(update.status_code, 200, update.data)
+        self.assertEqual(update.data["choices"], ["W", "X", "Y", "Z"])
+
+    def test_four_choices_validate_and_import(self):
+        for choices in (["A", "B", "C", " a "], ["A", "B", "C", ""],
+                        ["A", "B", "C", "D", "E"]):
+            result = self.api.post(self.collection, {
+                "text": "Invalid", "choices": choices,
+            }, format="json")
+            self.assertEqual(result.status_code, 400, result.data)
+            with self.assertRaises(ValidationError):
+                self.parse([{"text": "Invalid", "choices": choices}])
+        result = import_official_list(data=self.parse([{
+            "text": "Classe", "choices": ["A", "B", "C", "D"],
+            "answer": "D. D → C. C → B. B → A. A", "time_limit_seconds": 15,
+        }]), user=self.user)
+        card = result.question_list.questions.get()
+        self.assertEqual(card.choices, ["A", "B", "C", "D"])
+        self.assertEqual(card.effective_time_limit_seconds, 15)
