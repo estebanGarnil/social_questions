@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { MAX_TIMER_SECONDS, MAX_CHOICE_LENGTH, type QuestionOptionsDraft } from "@/utils/questionOptions"
+import { MAX_TIMER_SECONDS, MAX_CHOICE_LENGTH, draftChoices, type QuestionOptionsDraft } from "@/utils/questionOptions"
 
 const props = defineProps<{ defaultDuration: number; disabled?: boolean }>()
 const model = defineModel<QuestionOptionsDraft>({ required: true })
@@ -17,10 +17,21 @@ const choiceB = computed({
   get: () => model.value.choiceB,
   set: (value: string) => { model.value = { ...model.value, choiceB: value } },
 })
+const choiceCount = computed({
+  get: () => model.value.choiceCount,
+  set: (value: 2 | 4) => { model.value = { ...model.value, choiceCount: value } },
+})
+const choiceC = computed({
+  get: () => model.value.choiceC,
+  set: (value: string) => { model.value = { ...model.value, choiceC: value } },
+})
+const choiceD = computed({
+  get: () => model.value.choiceD,
+  set: (value: string) => { model.value = { ...model.value, choiceD: value } },
+})
 const duplicateChoices = computed(() => {
-  const a = choiceA.value.trim().replace(/\s+/gu, " ").toLowerCase()
-  const b = choiceB.value.trim().replace(/\s+/gu, " ").toLowerCase()
-  return Boolean(a && a === b)
+  const values = draftChoices(model.value).map(value => value.replace(/\s+/gu, " ").toLowerCase()).filter(Boolean)
+  return new Set(values).size !== values.length
 })
 
 const hasAnswer = computed({
@@ -45,18 +56,33 @@ const duration = computed({
   <div class="card-options">
     <label class="card-options-toggle">
       <input v-model="hasChoices" type="checkbox" :disabled="props.disabled" />
-      Ajouter deux choix
+      Ajouter des choix
+    </label>
+    <label v-if="hasChoices">
+      Nombre de choix
+      <select v-model="choiceCount" :disabled="props.disabled">
+        <option :value="2">2 choix</option>
+        <option :value="4">4 choix</option>
+      </select>
     </label>
     <div v-if="hasChoices" class="card-options-choices">
       <label>
-        Choix 1
+        Choix A
         <textarea v-model="choiceA" rows="2" :maxlength="MAX_CHOICE_LENGTH" required :disabled="props.disabled" />
       </label>
       <label>
-        Choix 2
+        Choix B
         <textarea v-model="choiceB" rows="2" :maxlength="MAX_CHOICE_LENGTH" required :disabled="props.disabled" />
       </label>
-      <p v-if="duplicateChoices" class="card-options-help" role="status">Les deux choix doivent être différents.</p>
+      <label v-if="choiceCount === 4">
+        Choix C
+        <textarea v-model="choiceC" rows="2" :maxlength="MAX_CHOICE_LENGTH" required :disabled="props.disabled" />
+      </label>
+      <label v-if="choiceCount === 4">
+        Choix D
+        <textarea v-model="choiceD" rows="2" :maxlength="MAX_CHOICE_LENGTH" required :disabled="props.disabled" />
+      </label>
+      <p v-if="duplicateChoices" class="card-options-help" role="status">Les choix doivent être différents.</p>
     </div>
     <label class="card-options-toggle">
       <input v-model="hasAnswer" type="checkbox" :disabled="props.disabled" />
@@ -66,6 +92,7 @@ const duration = computed({
       Réponse (verso)
       <textarea v-model="answer" rows="3" maxlength="4000" required
         :disabled="props.disabled" placeholder="Écris la réponse…" />
+      <span v-if="hasChoices && choiceCount === 4" class="card-options-help">Pour afficher une réponse ordonnée, écris les lettres et les textes exacts dans le bon ordre, séparés par des flèches (ex. : B. Paris → A. Rome → D. Madrid → C. Berlin). Une réponse libre reste possible.</span>
     </label>
     <label class="card-options-toggle">
       <input v-model="hasTimer" type="checkbox" :disabled="props.disabled" />
@@ -113,3 +140,4 @@ const duration = computed({
 @media (max-width: 480px) { .card-options-choices { grid-template-columns: minmax(0, 1fr); } }
 .card-options-help { color: var(--color-muted); font-weight: 500; font-size: .82rem; }
 </style>
+

@@ -651,7 +651,10 @@ function beginQuestionEdit(question: Question) {
   editingId.value = question.id
   editText.value = question.text
   editOptions.value = {
-    hasChoices: question.choices?.length === 2,
+    hasChoices: question.choices?.length === 2 || question.choices?.length === 4,
+    choiceCount: question.choices?.length === 4 ? 4 : 2,
+    choiceC: question.choices?.[2] ?? "",
+    choiceD: question.choices?.[3] ?? "",
     choiceA: question.choices?.[0] ?? "",
     choiceB: question.choices?.[1] ?? "",
     hasAnswer: !!question.answer?.trim(),
@@ -1521,8 +1524,8 @@ async function deleteList() {
                       {{ question.text }}
                     </p>
 
-                    <p v-if="question.choices?.length === 2" class="list-editor-author">
-                      Choix : {{ question.choices[0] }} / {{ question.choices[1] }}
+                    <p v-if="question.choices?.length" class="list-editor-author">
+                      Choix : {{ question.choices.join(" / ") }}
                     </p>
                     <p v-if="question.answer" class="list-editor-author">
                       Réponse : {{ question.answer }}
@@ -1764,4 +1767,5 @@ async function deleteList() {
 
   </div>
 </template>
+
 
