@@ -12,6 +12,7 @@ import { useRoute } from "vue-router"
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   RotateCcw,
   Trophy,
@@ -24,6 +25,7 @@ import { api } from "@/api/http"
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
 import GameCard from "@/components/GameCard.vue"
+import GameRules from "@/components/GameRules.vue"
 import QuestionTimer from "@/components/QuestionTimer.vue"
 
 import type {
@@ -39,6 +41,7 @@ import {
 } from "@/utils/game"
 
 import { apiErrorMessage } from "@/utils/errors"
+import { hasReadRules, markRulesRead } from "@/utils/gameRules"
 
 import "../styles/pages/game.css"
 
@@ -58,6 +61,10 @@ const loading = ref(true)
 const finished = ref(false)
 const error = ref("")
 const soundEnabled = ref(true)
+const showIntro = ref(false)
+const rulesOpen = ref(false)
+const rulesDialog = ref<HTMLDialogElement | null>(null)
+const description = computed(() => game.value?.description?.trim() ?? "")
 const activeTimer = computed(() => {
   const question = currentQuestion.value
   const duration = question?.effective_time_limit_seconds
@@ -230,6 +237,31 @@ function continueGame() {
   startSeries(listCompleted.value)
 }
 
+/* The introduction is not a question and does not change card progress. */
+function beginGame() {
+  if (!game.value || !showIntro.value) return
+  markRulesRead(game.value.id)
+  showIntro.value = false
+  startSeries()
+}
+
+function openRules() {
+  const dialog = rulesDialog.value
+  if (!dialog || dialog.open || !description.value) return
+  dialog.showModal()
+  rulesOpen.value = true
+}
+
+function closeRules() {
+  if (rulesDialog.value?.open) rulesDialog.value.close()
+  rulesOpen.value = false
+}
+
+function onRulesDialogClose() {
+  // Includes Escape; ignore a delayed close event if reopened already.
+  if (!rulesDialog.value?.open) rulesOpen.value = false
+}
+
 
 /* ----------------------------------------------------------
    API loading
@@ -250,6 +282,8 @@ async function loadGame() {
 
   activeRequest = controller
 
+  closeRules()
+  showIntro.value = false
   loading.value = true
   error.value = ""
 
@@ -276,7 +310,12 @@ async function loadGame() {
       game.value.questions,
     )
 
-    startSeries()
+    if (description.value && totalQuestions.value > 0 && !hasReadRules(game.value.id)) {
+      showIntro.value = true
+      window.scrollTo({ top: 0, behavior: "auto" })
+    } else {
+      startSeries()
+    }
 
   } catch (requestError) {
     if (version !== requestVersion) return
@@ -310,6 +349,7 @@ onBeforeUnmount(() => {
   requestVersion++
 
   activeRequest?.abort()
+  closeRules()
 })
 </script>
 
@@ -342,6 +382,17 @@ onBeforeUnmount(() => {
         <VolumeX v-else aria-hidden="true" />
       </button>
 
+      <button
+        v-if="description && !showIntro && !loading && !error"
+        type="button"
+        class="button button-ghost game-rules-trigger"
+        aria-haspopup="dialog"
+        @click="openRules"
+      >
+        <BookOpen aria-hidden="true" />
+        Règles
+      </button>
+
     </header>
 
     <!-- Loading -->
@@ -369,6 +420,19 @@ onBeforeUnmount(() => {
         Réessayer
       </button>
     </div>
+
+    <!-- Introduction: no question or timer is mounted yet. -->
+    <section v-else-if="showIntro" class="game-intro" aria-labelledby="game-intro-title">
+      <GameRules
+        :description="description"
+        :question-count="totalQuestions"
+        heading-id="game-intro-title"
+      />
+      <button type="button" class="button button-primary game-rules-action" @click="beginGame">
+        C’est parti !
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </section>
 
     <!-- Empty list -->
 
@@ -501,7 +565,8 @@ onBeforeUnmount(() => {
       <QuestionTimer v-if="activeTimer !== null"
         :key="currentQuestion.id + ':' + activeTimer"
         :duration="activeTimer"
-        :sound-enabled="soundEnabled" />
+        :sound-enabled="soundEnabled"
+        :pause-for-rules="rulesOpen" />
 
       <!-- Game controls -->
 
@@ -543,6 +608,25 @@ onBeforeUnmount(() => {
       </div>
 
     </section>
+
+    <!-- The game remains mounted underneath the native modal dialog. -->
+    <dialog
+      v-if="description && !showIntro && !loading && !error"
+      ref="rulesDialog"
+      class="game-rules-dialog"
+      aria-labelledby="game-rules-dialog-title"
+      @close="onRulesDialogClose"
+    >
+      <GameRules
+        :description="description"
+        :question-count="totalQuestions"
+        heading-id="game-rules-dialog-title"
+      />
+      <button type="button" class="button button-primary game-rules-action" @click="closeRules">
+        {{ finished || !currentQuestion ? "Fermer" : "Reprendre la partie" }}
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </dialog>
 
   </div>
 </template>

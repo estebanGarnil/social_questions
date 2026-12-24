@@ -15,6 +15,7 @@ export interface GameQuestion {
 export interface GameData {
   id: string
   name: string
+  description: string
   color: CatalogColor
   is_official: boolean
   questions: GameQuestion[]

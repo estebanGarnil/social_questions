@@ -31,6 +31,7 @@ class GameApiTests(APITestCase):
         cls.public_list = QuestionList.objects.create(
             owner=cls.owner,
             name="Liste publique",
+            description="Répondez à tour de rôle.\nNe répétez pas les réponses.",
             visibility=QuestionList.Visibility.PUBLIC,
             is_official=True,
             color=QuestionList.Color.BLUE,
@@ -39,6 +40,7 @@ class GameApiTests(APITestCase):
         cls.private_list = QuestionList.objects.create(
             owner=cls.owner,
             name="Liste privée",
+            description="Règles privées",
             visibility=QuestionList.Visibility.PRIVATE,
         )
 
@@ -80,6 +82,8 @@ class GameApiTests(APITestCase):
             response.data["name"],
             self.public_list.name,
         )
+
+        self.assertEqual(response.data["description"], self.public_list.description)
 
         self.assertEqual(
             response.data["color"],
@@ -124,6 +128,12 @@ class GameApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+    def test_owner_receives_private_list_description(self):
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.game_url(self.private_list))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["description"], "Règles privées")
 
     def test_collaborator_can_play_private_list(self):
         Collaboration.objects.create(
@@ -180,6 +190,7 @@ class GameApiTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
 
+        self.assertEqual(response.data["description"], "")
         self.assertEqual(
             response.data["questions"],
             [],

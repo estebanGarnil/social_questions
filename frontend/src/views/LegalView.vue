@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 import { useRoute } from "vue-router"
+import { RULES_STORAGE_PREFIX } from "@/utils/gameRules"
 
 const route = useRoute()
 const email = "esteb.garnil@gmail.com"
@@ -28,9 +29,9 @@ watch(() => route.name, () => {
 function resetProgress() {
   try {
     const keys = Object.keys(window.localStorage)
-      .filter((key) => key.startsWith(progressPrefix))
+      .filter((key) => key.startsWith(progressPrefix) || key.startsWith(RULES_STORAGE_PREFIX))
     keys.forEach((key) => window.localStorage.removeItem(key))
-    feedback.value = "La progression de tes parties sur ce navigateur a été effacée."
+    feedback.value = "La progression de tes parties et les introductions déjà consultées ont été effacées sur ce navigateur."
   } catch {
     feedback.value = "Impossible d’accéder au stockage local. Tu peux effacer les données du site depuis les paramètres de ton navigateur."
   } finally {
@@ -152,7 +153,7 @@ function resetProgress() {
       <section>
         <h2>6. Cookies et stockage local</h2>
         <p>Les jetons d’authentification nécessaires à la connexion sont enregistrés dans le stockage local du navigateur (localStorage). L’administration Django peut utiliser des cookies de session et de protection contre les requêtes frauduleuses.</p>
-        <p>Le jeu mémorise localement les identifiants des cartes déjà affichées pour éviter de les reproposer lors des parties suivantes. Ce stockage n’enregistre pas tes réponses. Tu peux supprimer cette progression à tout moment. Cela ne supprime pas ton compte ni les données conservées sur le serveur.</p>
+        <p>Le jeu mémorise localement les identifiants des cartes déjà affichées pour éviter de les reproposer lors des parties suivantes, ainsi qu’un indicateur par liste lorsque tu as validé son introduction. Ce stockage n’enregistre pas tes réponses. Tu peux supprimer ces informations à tout moment. Cela ne supprime pas ton compte ni les données conservées sur le serveur.</p>
         <div class="df-storage-actions">
           <button v-if="!confirmation" type="button" class="button button-ghost" @click="confirmation = true">Effacer ma progression locale</button>
           <template v-else>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { Play, Pause, Timer } from "lucide-vue-next"
 
-const props = defineProps<{ duration: number; soundEnabled: boolean }>()
+const props = defineProps<{ duration: number; soundEnabled: boolean; pauseForRules?: boolean }>()
 type TimerState = "idle" | "running" | "paused" | "ended"
 
 const total = props.duration * 1000
@@ -87,17 +87,26 @@ function start() {
   update()
 }
 
-function toggle() {
-  if (state.value === "ended") return
-  if (state.value === "running") {
-    remaining.value = Math.max(0, deadline - performance.now())
-    if (remaining.value <= 0) complete()
-    else {
-      cancelClocks()
-      state.value = "paused"
-    }
-  } else start()
+function pause() {
+  if (state.value !== "running") return
+  remaining.value = Math.max(0, deadline - performance.now())
+  if (remaining.value <= 0) complete()
+  else {
+    cancelClocks()
+    state.value = "paused"
+  }
 }
+
+function toggle() {
+  if (state.value === "ended" || props.pauseForRules) return
+  if (state.value === "running") pause()
+  else start()
+}
+
+// Keep the remaining time. Closing the rules never restarts the timer.
+watch(() => props.pauseForRules, (open) => {
+  if (open) pause()
+})
 
 onBeforeUnmount(() => {
   cancelClocks()

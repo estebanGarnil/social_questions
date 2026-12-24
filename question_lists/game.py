@@ -33,6 +33,7 @@ class GameQuestionSerializer(serializers.ModelSerializer):
 class GameSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
     color = serializers.CharField()
     is_official = serializers.BooleanField()
 
@@ -73,6 +74,7 @@ class GameView(APIView):
             {
                 "id": question_list.id,
                 "name": question_list.name,
+                "description": question_list.description,
                 "color": question_list.color,
                 "is_official": question_list.is_official,
                 "questions": questions,
