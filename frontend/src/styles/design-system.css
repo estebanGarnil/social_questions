@@ -15,11 +15,11 @@
   --color-ink: #25282e;
   --color-muted: #595e67;
 
-  --color-background: #f7f5eb;
+  --color-background: #f2f3f5;
   --color-surface: #ffffff;
-  --color-surface-soft: #eeece3;
-  --color-divider: #d7d4ca;
-  --color-grid: #eeebe1;
+  --color-surface-soft: #e9ebee;
+  --color-divider: #d6d9de;
+  --color-grid: var(--color-background); /* Legacy compatibility */
 
   --color-blue: #a9d8fc;
   --color-blue-hover: #8bc8f5;
@@ -172,18 +172,7 @@ body {
   color: var(--color-ink);
   background-color: var(--color-background);
 
-  background-image:
-    linear-gradient(
-      var(--color-grid) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      var(--color-grid) 1px,
-      transparent 1px
-    );
-
-  background-size: 28px 28px;
+  background-image: none;
 }
 
 /* ----------------------------------------------------------
