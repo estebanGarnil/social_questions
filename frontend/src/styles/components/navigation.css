@@ -1,133 +1,115 @@
-
 /* ==========================================================
-   NAVIGATION
+   NAVIGATION — MOBILE FIRST
    ========================================================== */
 
 /* ----------------------------------------------------------
-   1. Layout variables
+   1. Shared layout tokens
    ---------------------------------------------------------- */
 
 .app-shell {
-  --party-header-height: 64px;
-  --party-navigation-height: 74px;
+  --party-header-height: 60px;
+  --party-navigation-height: max(72px, 4.5rem);
 
-  /* Compatibility with existing page layouts */
-
+  /* Compatibility with App.vue and existing layouts. */
   --header-height: var(--party-header-height);
   --mobile-nav-height: var(--party-navigation-height);
 }
 
 /* ----------------------------------------------------------
-   2. Header
+   2. Header and brand
    ---------------------------------------------------------- */
 
 .party-header {
-  position: sticky;
+  position: relative;
   z-index: 30;
-  top: 0;
-
+  flex: 0 0 auto;
   width: 100%;
+
+  padding-top: env(safe-area-inset-top, 0px);
 
   background: var(--color-surface);
   border-bottom: var(--border-default);
 }
 
-.party-header-inner {
+.container.party-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  min-height: var(--party-header-height);
+  width: min(
+    100% - 2 * max(
+      var(--page-gutter, 16px),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    ),
+    1180px
+  );
 
+  min-height: calc(var(--party-header-height) - var(--border-width));
   gap: var(--space-3);
 }
-
-/* ----------------------------------------------------------
-   3. Brand
-   ---------------------------------------------------------- */
 
 .party-brand {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-
-  min-width: 0;
-
-  gap: var(--space-3);
+  min-height: var(--touch-target-small, 44px);
+  gap: var(--space-2);
 
   color: var(--color-ink);
   text-decoration: none;
+  border-radius: var(--radius-sm);
 }
 
-.party-brand-mark {
-  display: grid;
-  place-items: center;
+.dancefloor-brand-icon {
+  display: block;
   flex-shrink: 0;
+  width: 34px;
+  height: 34px;
 
-  width: 36px;
-  height: 36px;
-
-  color: var(--color-ink);
-  background: var(--color-yellow);
-
-  border: var(--border-default);
-  border-radius: var(--radius-sm);
-
-  box-shadow: var(--shadow-sm);
-
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
-  font-weight: 600;
-  line-height: 1;
-
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast);
 }
 
 .party-brand-name {
   font-family: var(--font-heading);
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   font-weight: 600;
-
   letter-spacing: -0.02em;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-.party-brand:active .party-brand-mark {
+.party-brand:active .dancefloor-brand-icon {
   transform: translateY(2px);
-  box-shadow: none;
 }
 
 /* ----------------------------------------------------------
-   4. Shared navigation links
+   3. Shared navigation links
    ---------------------------------------------------------- */
 
 .party-navigation {
   display: flex;
   align-items: center;
-
-  gap: var(--space-2);
 }
 
 .party-nav-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-
   min-width: 0;
+  min-height: var(--touch-target-small, 44px);
 
   color: var(--color-muted);
   background: transparent;
-
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
 
   font-family: var(--font-body);
-  font-weight: var(--font-weight-bold);
-
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  touch-action: manipulation;
 
   transition:
     color var(--transition-fast),
@@ -135,68 +117,30 @@
     border-color var(--transition-fast);
 }
 
-.party-nav-link svg {
-  display: block;
-  flex-shrink: 0;
-
-  width: 22px;
-  height: 22px;
-
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .party-nav-link.is-active {
   color: var(--color-ink);
-  background: var(--color-blue);
-
-  border-color: var(--border-color);
+  font-weight: var(--font-weight-bold);
 }
 
-/* ----------------------------------------------------------
-   5. Logout button
-   ---------------------------------------------------------- */
-
-.party-logout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.party-nav-icon {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
 
-  min-width: 40px;
-  min-height: 40px;
-
-  padding-inline: var(--space-2);
-
-  gap: var(--space-2);
-
-  color: var(--color-ink);
-  background: var(--color-surface);
-
-  border: var(--border-default);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
-
-  box-shadow: var(--shadow-sm);
-
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-weight: var(--font-weight-bold);
-
-  cursor: pointer;
 
   transition:
     background var(--transition-fast),
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.party-logout svg {
-  width: 19px;
-  height: 19px;
-
+.party-nav-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -204,119 +148,108 @@
   stroke-linejoin: round;
 }
 
-.party-logout span {
-  display: none;
+.party-nav-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.party-logout:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none;
+.party-nav-link:active .party-nav-icon {
+  transform: translateY(1px);
 }
 
-.party-logout:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow: none;
+.party-nav-link:focus-visible {
+  outline: 2px solid var(--color-blue-dark);
+  outline-offset: -2px;
 }
 
 /* ----------------------------------------------------------
-   6. Mobile navigation
+   4. Mobile: fixed three-tab navigation
    ---------------------------------------------------------- */
 
 @media (max-width: 899px) {
   .party-navigation {
     position: fixed;
     z-index: 40;
-
     right: 0;
     bottom: 0;
     left: 0;
 
     width: 100%;
-
     min-height: calc(
       var(--party-navigation-height) +
       env(safe-area-inset-bottom, 0px)
     );
 
-    padding-top: var(--space-2);
-
+    padding-top: var(--space-1);
     padding-right: max(
       var(--space-2),
       env(safe-area-inset-right, 0px)
     );
-
     padding-bottom: calc(
-      var(--space-2) +
+      var(--space-1) +
       env(safe-area-inset-bottom, 0px)
     );
-
     padding-left: max(
       var(--space-2),
       env(safe-area-inset-left, 0px)
     );
 
+    gap: var(--space-1);
     background: var(--color-surface);
     border-top: var(--border-default);
   }
 
   .party-nav-link {
     flex: 1 1 0;
-
-    min-height: 54px;
-
     flex-direction: column;
+    align-self: stretch;
 
-    gap: 5px;
+    min-height: 60px;
+    gap: 3px;
+    padding: 3px var(--space-1);
 
-    padding: var(--space-1);
-
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.2;
   }
 
-  .party-nav-link span {
-    white-space: nowrap;
+  .party-nav-icon {
+    width: 50px;
+    height: 34px;
   }
 
-  .app-shell > .main-content {
-    padding-bottom: calc(
-      var(--party-navigation-height) +
-      env(safe-area-inset-bottom, 0px) +
-      var(--space-3)
-    );
+  /* Only the icon is colored, not the entire tab. */
+  .party-nav-link.is-active .party-nav-icon {
+    color: var(--color-ink);
+    background: var(--color-blue);
+    border-color: var(--border-color);
   }
+
+  .party-nav-link.is-active .party-nav-icon svg {
+    stroke-width: 2.2;
+  }
+
+  /* App.vue reserves the same navigation height (plus safe area)
+     on the shell itself, including below the legal footer.
+     Do not reserve it again on .main-content. */
 }
-
-/* ----------------------------------------------------------
-   7. Small mobile screens
-   ---------------------------------------------------------- */
 
 @media (max-width: 360px) {
-  .party-brand {
-    gap: var(--space-2);
-  }
-
   .party-brand-name {
-    font-size: 1.1rem;
+    font-size: 1.3rem;
   }
 
-  .party-navigation {
-    gap: var(--space-1);
-  }
-
-  .party-nav-link {
-    font-size: 0.66rem;
+  .party-nav-icon {
+    width: 46px;
   }
 }
 
 /* ----------------------------------------------------------
-   8. Desktop navigation
+   5. Desktop: compact horizontal navigation
    ---------------------------------------------------------- */
 
 @media (min-width: 900px) {
   .app-shell {
-    --party-header-height: 72px;
+    --party-header-height: 64px;
   }
 
   .party-header-inner {
@@ -327,78 +260,66 @@
     margin-right: auto;
   }
 
-  .party-brand-mark {
+  .dancefloor-brand-icon {
     width: 40px;
     height: 40px;
-
-    font-size: 1.9rem;
   }
 
   .party-brand-name {
-    font-size: 1.45rem;
+    font-size: 1.55rem;
   }
 
   .party-navigation {
-    position: static;
-
-    flex-direction: row;
-
     gap: var(--space-2);
   }
 
   .party-nav-link {
-    min-height: 42px;
-
-    padding-inline: var(--space-3);
-
     gap: var(--space-2);
-
+    padding-inline: var(--space-3);
     font-size: 0.9rem;
   }
 
-  .party-nav-link svg {
-    width: 19px;
-    height: 19px;
+  .party-nav-icon svg {
+    width: 20px;
+    height: 20px;
   }
 
-  .party-logout {
-    padding-inline: var(--space-3);
-  }
-
-  .party-logout span {
-    display: inline;
-  }
-
-  .app-shell > .main-content {
-    padding-bottom: 0;
+  .party-nav-link.is-active {
+    background: var(--color-blue);
+    border-color: var(--border-color);
   }
 }
 
 /* ----------------------------------------------------------
-   9. Desktop hover states
+   6. Pointer feedback
    ---------------------------------------------------------- */
 
 @media (hover: hover) and (pointer: fine) {
   .party-nav-link:not(.is-active):hover {
     color: var(--color-ink);
-    background: var(--color-surface-soft);
-
-    border-color: var(--border-color);
   }
+}
 
-  .party-logout:hover:not(:disabled) {
-    background: var(--color-red);
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .party-nav-link:not(.is-active):hover {
+    background: var(--color-surface-soft);
+    border-color: var(--color-divider);
+  }
+}
+
+@media (max-width: 899px) and (hover: hover) and (pointer: fine) {
+  .party-nav-link:not(.is-active):hover .party-nav-icon {
+    background: var(--color-surface-soft);
   }
 }
 
 /* ----------------------------------------------------------
-   10. Immersive game mode
+   7. Immersive game mode
    ---------------------------------------------------------- */
 
 .app-shell.is-playing > .main-content {
   min-height: 100vh;
   min-height: 100dvh;
-
   padding-bottom: 0;
 }
 
