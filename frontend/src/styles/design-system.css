@@ -19,6 +19,7 @@
   --color-surface: #ffffff;
   --color-surface-soft: #eeece3;
   --color-divider: #d7d4ca;
+  --color-grid: #eeebe1;
 
   --color-blue: #a9d8fc;
   --color-blue-hover: #8bc8f5;
@@ -140,12 +141,12 @@ body {
 
   background-image:
     linear-gradient(
-      #e8e5da 1px,
+      var(--color-grid) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      #e8e5da 1px,
+      var(--color-grid) 1px,
       transparent 1px
     );
 

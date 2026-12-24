@@ -4,6 +4,13 @@ import { computed, type Component } from "vue"
 
 import {
   ArrowUpRight,
+  ListOrdered,
+  Ruler,
+  Flag,
+  Link,
+  TrendingUp,
+  MessageCircleX,
+  ArrowDownUp,
   Brain,
   ChevronRight,
   Flame,
@@ -39,6 +46,13 @@ const icons: Record<CatalogIcon, Component> = {
   "message-circle": MessageCircle,
   brain: Brain,
   sparkles: Sparkles,
+  "list-ordered": ListOrdered,
+  "ruler": Ruler,
+  "flag": Flag,
+  "link": Link,
+  "trending-up": TrendingUp,
+  "message-circle-x": MessageCircleX,
+  "arrow-down-up": ArrowDownUp,
 }
 
 const listIcon = computed(() => {

@@ -66,6 +66,13 @@ class QuestionList(TimeStampedUUIDModel):
         MESSAGE = "message-circle", "Question"
         BRAIN = "brain", "Réflexion"
         SPARKLES = "sparkles", "Étoiles"
+        LIST_ORDERED = "list-ordered", "Liste ordonnée"
+        RULER = "ruler", "Règle"
+        FLAG = "flag", "Drapeau"
+        LINK = "link", "Chaîne"
+        TRENDING_UP = "trending-up", "Enchère"
+        MESSAGE_CIRCLE_X = "message-circle-x", "Mauvaise réponse"
+        ARROW_DOWN_UP = "arrow-down-up", "Ordre"
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
