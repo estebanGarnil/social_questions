@@ -167,6 +167,14 @@
    ---------------------------------------------------------- */
 
 @media (max-width: 899px) {
+  /* iOS can draw a translucent status-bar gradient beyond the safe inset.
+     Leave a little breathing room for the brand without changing Android. */
+  @supports (-webkit-touch-callout: none) {
+    .party-header {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+    }
+  }
+
   .party-navigation {
     position: fixed;
     z-index: 40;

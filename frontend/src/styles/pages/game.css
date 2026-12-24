@@ -34,6 +34,15 @@
   gap: var(--space-4);
 }
 
+/* Keep game controls clear of the iOS status-bar gradient as well. */
+@media (max-width: 899px) {
+  @supports (-webkit-touch-callout: none) {
+    .game-page {
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-3) + 12px);
+    }
+  }
+}
+
 /* ----------------------------------------------------------
    2. Game colors
    ---------------------------------------------------------- */
