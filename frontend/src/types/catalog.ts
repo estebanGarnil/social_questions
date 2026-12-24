@@ -30,6 +30,13 @@ export type CatalogIcon =
   | "message-circle"
   | "brain"
   | "sparkles"
+  | "list-ordered"
+  | "ruler"
+  | "flag"
+  | "link"
+  | "trending-up"
+  | "message-circle-x"
+  | "arrow-down-up"
 
 export interface CatalogQuestionList extends QuestionList {
   is_official: boolean

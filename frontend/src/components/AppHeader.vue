@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
-
-import {
-  useRoute,
-  useRouter,
-} from "vue-router"
+import { computed } from "vue"
+import { useRoute } from "vue-router"
 
 import {
   Gamepad2,
-  LogOut,
-  Plus,
   Search,
   User,
 } from "lucide-vue-next"
@@ -18,228 +12,111 @@ import { useAuthStore } from "@/stores/auth"
 
 import "../styles/components/navigation.css"
 
-
 const auth = useAuthStore()
 const route = useRoute()
-const router = useRouter()
 
-const loggingOut = ref(false)
-
-
-const accountRoute = computed(() =>
-  auth.isAuthenticated ? "profile" : "login",
-)
-
-
-const isHomeActive = computed(() =>
-  ["home", "list-detail"].includes(
-    String(route.name),
-  ),
-)
-
-
-const isSearchActive = computed(() =>
-  ["search", "user-profile"].includes(
-    String(route.name),
-  ),
-)
-
-
-const isCreateActive = computed(() =>
-  route.name === "list-create",
-)
-
-
-const isAccountActive = computed(() =>
-  [
-    "profile",
-    "login",
-    "register",
-    "list-edit",
-  ].includes(
-    String(route.name),
-  ),
-)
-
-
-async function logout() {
-  if (loggingOut.value) return
-
-  loggingOut.value = true
-
-  try {
-    await auth.logout()
-
-  } catch {
-    console.warn(
-      "Unable to revoke the remote session.",
-    )
-
-  } finally {
-    loggingOut.value = false
-
-    await router.replace({
-      name: "home",
-    })
+// Use the protected profile route so the existing router guard
+// retains the intended destination when authentication is required.
+const accountRoute = computed(() => {
+  // Do not discard an existing post-login redirect if the guest
+  // is already viewing the connection or registration screen.
+  if (!auth.isAuthenticated && route.name === "login") {
+    return { name: "login", query: route.query }
   }
-}
-</script>
 
+  if (!auth.isAuthenticated && route.name === "register") {
+    return { name: "register", query: route.query }
+  }
+
+  return { name: "profile" }
+})
+
+const activeSection = computed(() => {
+  switch (route.name) {
+    case "home":
+    case "list-detail":
+      return "play"
+
+    case "search":
+    case "user-profile":
+      return "search"
+
+    case "profile":
+    case "login":
+    case "register":
+    case "list-create":
+    case "list-edit":
+      return "account"
+
+    default:
+      return null
+  }
+})
+</script>
 
 <template>
   <header class="party-header">
-
     <div class="container party-header-inner">
-
-      <!-- Brand -->
-
       <RouterLink
         class="party-brand"
         :to="{ name: 'home' }"
       >
-
         <img
           class="dancefloor-brand-icon"
           src="/dancefloor.svg"
           alt=""
-          width="42"
-          height="42"
+          width="34"
+          height="34"
         />
 
         <span class="party-brand-name">
           Dancefloor
         </span>
-
       </RouterLink>
-
-
-      <!-- Navigation -->
 
       <nav
         class="party-navigation"
         aria-label="Navigation principale"
       >
-
         <RouterLink
           class="party-nav-link"
-          :class="{
-            'is-active': isHomeActive,
-          }"
+          :class="{ 'is-active': activeSection === 'play' }"
+          :aria-current="activeSection === 'play' ? 'location' : undefined"
           :to="{ name: 'home' }"
         >
+          <span class="party-nav-icon" aria-hidden="true">
+            <Gamepad2 />
+          </span>
 
-          <Gamepad2 aria-hidden="true" />
-
-          <span>Jouer</span>
-
+          <span class="party-nav-label">Jouer</span>
         </RouterLink>
-
 
         <RouterLink
           class="party-nav-link"
-          :class="{
-            'is-active': isSearchActive,
-          }"
+          :class="{ 'is-active': activeSection === 'search' }"
+          :aria-current="activeSection === 'search' ? 'location' : undefined"
           :to="{ name: 'search' }"
         >
+          <span class="party-nav-icon" aria-hidden="true">
+            <Search />
+          </span>
 
-          <Search aria-hidden="true" />
-
-          <span>Recherche</span>
-
+          <span class="party-nav-label">Recherche</span>
         </RouterLink>
-
-
-        <RouterLink
-          v-if="auth.isAuthenticated"
-          class="party-nav-link"
-          :class="{
-            'is-active': isCreateActive,
-          }"
-          :to="{ name: 'list-create' }"
-        >
-
-          <Plus aria-hidden="true" />
-
-          <span>Créer</span>
-
-        </RouterLink>
-
 
         <RouterLink
           class="party-nav-link"
-          :class="{
-            'is-active': isAccountActive,
-          }"
-          :to="{ name: accountRoute }"
+          :class="{ 'is-active': activeSection === 'account' }"
+          :aria-current="activeSection === 'account' ? 'location' : undefined"
+          :to="accountRoute"
         >
+          <span class="party-nav-icon" aria-hidden="true">
+            <User />
+          </span>
 
-          <User aria-hidden="true" />
-
-          <span>Mon espace</span>
-
+          <span class="party-nav-label">Mon espace</span>
         </RouterLink>
-
       </nav>
-
-
-      <!-- Logout -->
-
-      <button
-        v-if="auth.isAuthenticated"
-        type="button"
-        class="party-logout"
-        aria-label="Se déconnecter"
-        :disabled="loggingOut"
-        @click="logout"
-      >
-
-        <LogOut aria-hidden="true" />
-
-        <span>
-          {{
-            loggingOut
-              ? "Déconnexion…"
-              : "Déconnexion"
-          }}
-        </span>
-
-      </button>
-
     </div>
-
   </header>
 </template>
-
-
-<style scoped>
-.dancefloor-brand-icon {
-  display: block;
-
-  flex-shrink: 0;
-
-  width: 42px;
-  height: 42px;
-
-  transition: transform 100ms ease;
-}
-
-.party-brand-name {
-  font-size: 1.45rem;
-}
-
-.party-brand:active .dancefloor-brand-icon {
-  transform: translateY(2px);
-}
-
-@media (min-width: 900px) {
-  .dancefloor-brand-icon {
-    width: 46px;
-    height: 46px;
-  }
-
-  .party-brand-name {
-    font-size: 1.65rem;
-  }
-}
-</style>

@@ -1,37 +1,24 @@
-
-/* ==========================================================
-   HOME PAGE
-   ========================================================== */
-
-/* ----------------------------------------------------------
-   1. Main layout
-   ---------------------------------------------------------- */
+/* Home — mobile-first game catalog */
 
 .catalog-home {
-  padding-top: var(--space-6);
+  width: min(100% - 28px, 1180px);
+  padding-top: var(--space-5);
   padding-bottom: var(--space-10);
 }
 
 .catalog-home-title {
-  margin: 0 0 var(--space-8);
-
+  margin: 0 0 var(--space-5);
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-size: clamp(1.85rem, 7.5vw, 2.2rem);
   font-weight: 600;
-
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
-/* ----------------------------------------------------------
-   2. Sections
-   ---------------------------------------------------------- */
-
 .catalog-sections {
   display: flex;
   flex-direction: column;
-
-  gap: var(--space-10);
+  gap: var(--space-8);
 }
 
 .catalog-section {
@@ -39,57 +26,36 @@
 }
 
 .catalog-section-title {
-  margin: 0 0 var(--space-4);
-
+  margin: 0 0 var(--space-3);
   font-family: var(--font-heading);
-  font-size: 1.45rem;
+  font-size: 1.25rem;
   font-weight: 600;
-
   line-height: 1.15;
 }
 
-/* ----------------------------------------------------------
-   3. Official list grid
-   ---------------------------------------------------------- */
+/* Two columns on phones, including 320 px screens. Titles may wrap. */
 
 .catalog-official-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
 }
-
-/* ----------------------------------------------------------
-   4. Community list grid
-   ---------------------------------------------------------- */
 
 .catalog-community-grid {
   display: grid;
-
-  grid-template-columns:
-    minmax(0, 1fr);
-
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
-/* ----------------------------------------------------------
-   5. Empty and error states
-   ---------------------------------------------------------- */
-
 .catalog-empty {
   padding: var(--space-6);
-
   color: var(--color-muted);
   background: var(--color-surface);
-
   border: var(--border-default);
   border-radius: var(--radius-md);
-
   font-size: 0.95rem;
   font-weight: var(--font-weight-medium);
-
   text-align: center;
 }
 
@@ -97,116 +63,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-
   gap: var(--space-4);
 }
-
-/* ----------------------------------------------------------
-   6. Small mobile screens
-   ---------------------------------------------------------- */
-
-@media (max-width: 360px) {
-  .catalog-home {
-    padding-top: var(--space-5);
-  }
-
-  .catalog-home-title {
-    margin-bottom: var(--space-6);
-    font-size: 1.85rem;
-  }
-
-  .catalog-section-title {
-    font-size: 1.3rem;
-  }
-
-  .catalog-official-grid {
-    gap: var(--space-2);
-  }
-}
-
-/* ----------------------------------------------------------
-   7. Tablet
-   ---------------------------------------------------------- */
-
-@media (min-width: 640px) {
-  .catalog-home {
-    padding-top: var(--space-10);
-    padding-bottom: var(--space-12);
-  }
-
-  .catalog-home-title {
-    margin-bottom: var(--space-10);
-  }
-
-  .catalog-sections {
-    gap: var(--space-12);
-  }
-
-  .catalog-section-title {
-    margin-bottom: var(--space-5);
-
-    font-size: 1.65rem;
-  }
-
-  .catalog-official-grid {
-    grid-template-columns:
-      repeat(3, minmax(0, 1fr));
-
-    gap: var(--space-4);
-  }
-
-  .catalog-community-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-
-    gap: var(--space-4);
-  }
-}
-
-/* ----------------------------------------------------------
-   8. Desktop
-   ---------------------------------------------------------- */
-
-@media (min-width: 1000px) {
-  .catalog-home {
-    padding-top: var(--space-12);
-    padding-bottom: var(--space-16);
-  }
-
-  .catalog-home-title {
-    font-size: 3rem;
-  }
-
-  .catalog-sections {
-    gap: var(--space-16);
-  }
-
-  .catalog-section-title {
-    font-size: 1.8rem;
-  }
-
-  .catalog-official-grid {
-    grid-template-columns:
-      repeat(4, minmax(0, 1fr));
-
-    gap: var(--space-5);
-  }
-
-  .catalog-community-grid {
-    grid-template-columns:
-      repeat(3, minmax(0, 1fr));
-  }
-}
-
-
-/* ----------------------------------------------------------
-   9. Create a personal list
-   ---------------------------------------------------------- */
 
 .catalog-create {
   display: flex;
   justify-content: center;
-  margin-top: var(--space-10);
+  margin-top: var(--space-8);
 }
 
 .catalog-create .catalog-create-button {
@@ -217,14 +80,69 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 360px) {
+  .catalog-home {
+    width: calc(100% - 24px);
+    padding-top: var(--space-4);
+  }
+
+  .catalog-official-grid {
+    gap: 10px;
+  }
+}
+
 @media (min-width: 640px) {
+  .catalog-home {
+    width: min(100% - 48px, 1180px);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
+  }
+
+  .catalog-home-title {
+    margin-bottom: var(--space-8);
+    font-size: 2.6rem;
+  }
+
+  .catalog-sections {
+    gap: var(--space-10);
+  }
+
+  .catalog-section-title {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .catalog-official-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .catalog-community-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
   .catalog-create {
-    margin-top: var(--space-12);
+    margin-top: var(--space-10);
   }
 }
 
 @media (min-width: 1000px) {
-  .catalog-create {
-    margin-top: var(--space-16);
+  .catalog-home-title {
+    font-size: 2.8rem;
   }
+
+  .catalog-official-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .catalog-community-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.catalog-official-grid,
+.catalog-community-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }

@@ -13,27 +13,25 @@
   display: flex;
   flex-direction: column;
 
-  width: min(100% - 32px, 640px);
+  width: min(
+    100% - 2 * max(
+      var(--space-4),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    ),
+    640px
+  );
 
   min-height: 100vh;
   min-height: 100dvh;
 
   margin-inline: auto;
 
-  padding-top: max(
-    var(--space-4),
-    env(safe-area-inset-top, 0px)
-  );
+  padding-top: max(var(--space-3), env(safe-area-inset-top, 0px));
 
-  padding-bottom: max(
-    var(--space-5),
-    calc(
-      env(safe-area-inset-bottom, 0px) +
-      var(--space-3)
-    )
-  );
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
 
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 /* ----------------------------------------------------------
@@ -110,55 +108,57 @@
 
 .game-header {
   display: grid;
-
-  grid-template-columns:
-    44px
-    minmax(0, 1fr)
-    44px;
-
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
 
-  gap: var(--space-3);
+.game-back,
+.game-rules-trigger,
+.game-sound {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.game-back,
+.game-rules-trigger {
+  grid-row: 1;
 }
 
 .game-back {
-  width: 44px;
-  min-height: 44px;
-
-  padding: 0;
+  grid-column: 1;
 }
 
-.game-back svg {
-  width: 22px;
-  height: 22px;
+.game-rules-trigger {
+  grid-column: 3;
+}
+
+.game-back svg,
+.game-sound svg {
+  width: 21px;
+  height: 21px;
 }
 
 .game-title {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
   margin: 0;
-
   font-family: var(--font-heading);
-  font-size: clamp(
-    1.25rem,
-    5vw,
-    1.65rem
-  );
-
+  font-size: clamp(1.15rem, 4.5vw, 1.55rem);
   font-weight: 600;
-
   text-align: center;
   line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 /* ----------------------------------------------------------
    Rules and first-launch introduction
    ---------------------------------------------------------- */
-
-.game-rules-trigger {
-  grid-column: 1 / -1;
-  justify-self: start;
-  min-height: 44px;
-  font-size: .95rem;
-}
 
 .game-rules-trigger svg,
 .game-rules-action svg {
@@ -171,7 +171,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -238,7 +238,7 @@
 
   min-width: 0;
 
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 /* ----------------------------------------------------------
@@ -249,7 +249,8 @@
   display: flex;
   align-items: center;
 
-  gap: var(--space-3);
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .game-progress-count {
@@ -264,7 +265,7 @@
 .game-progress-track {
   flex: 1;
 
-  height: 15px;
+  height: 10px;
 
   background: var(--color-surface);
 
@@ -284,6 +285,11 @@
   transition:
     width var(--transition-normal);
 }
+
+.game-sound {
+  margin-left: var(--space-1);
+}
+
 
 /* ----------------------------------------------------------
    6. Question card
@@ -374,17 +380,16 @@
 .game-controls {
   display: grid;
 
-  grid-template-columns:
-    58px
-    minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr);
+  flex-shrink: 0;
 
-  gap: var(--space-3);
+  gap: var(--space-2);
 
   padding-top: var(--space-1);
 }
 
 .game-controls .button {
-  min-height: 58px;
+  min-height: 54px;
 
   font-size: 1.1rem;
 }
@@ -402,6 +407,45 @@
   height: 23px;
 
   flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------
+   Timer surface — gameplay context only
+   The timer component and its audio/clock logic stay unchanged.
+   ---------------------------------------------------------- */
+
+.game-stage > .question-timer-wrap {
+  flex-shrink: 0;
+}
+
+.game-stage > .question-timer-wrap .question-timer {
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.game-stage > .question-timer-wrap .timer-track {
+  height: 9px;
+  border-width: 1px;
+  border-radius: var(--radius-full);
+}
+
+.game-stage > .question-timer-wrap .timer-label {
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.game-stage > .question-timer-wrap .timer-seconds {
+  flex-shrink: 0;
+  font-size: 1.35rem;
+}
+
+.game-stage > .question-timer-wrap .question-timer.is-ended {
+  animation-duration: 350ms;
+  animation-iteration-count: 1;
 }
 
 /* ----------------------------------------------------------
@@ -543,9 +587,16 @@
 
 @media (max-width: 360px) {
   .game-page {
-    width: calc(100% - 24px);
+    width: min(
+      100% - 2 * max(
+        var(--space-3),
+        env(safe-area-inset-left, 0px),
+        env(safe-area-inset-right, 0px)
+      ),
+      640px
+    );
 
-    gap: var(--space-5);
+    gap: var(--space-3);
   }
 
   .game-question-card {
@@ -562,8 +613,10 @@
 }
 
 @media (max-height: 650px) {
-  .game-page {
-    gap: var(--space-4);
+  .game-page,
+  .game-stage,
+  .game-intro {
+    gap: var(--space-3);
   }
 
   .game-question-card {
@@ -601,6 +654,11 @@
     gap: var(--space-6);
   }
 
+  .game-controls {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
   .game-controls .button {
     min-height: 62px;
   }
@@ -617,5 +675,9 @@
 
   .game-progress-track > span {
     transition: none;
+  }
+
+  .game-stage > .question-timer-wrap .question-timer.is-ended {
+    animation: none;
   }
 }

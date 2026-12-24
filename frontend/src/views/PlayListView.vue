@@ -394,22 +394,16 @@ onBeforeUnmount(() => {
         {{ game?.name ?? "Partie" }}
       </h1>
 
-      <button v-if="hasTimedCards" type="button" class="button button-ghost game-back"
-        :aria-label="soundEnabled ? 'Désactiver le son du chronomètre' : 'Activer le son du chronomètre'"
-        :aria-pressed="soundEnabled" @click="soundEnabled = !soundEnabled">
-        <Volume2 v-if="soundEnabled" aria-hidden="true" />
-        <VolumeX v-else aria-hidden="true" />
-      </button>
-
       <button
         v-if="description && !rulesVisible && !loading && !error"
         ref="rulesTrigger"
         type="button"
         class="button button-ghost game-rules-trigger"
+        aria-label="Afficher les règles du jeu"
+        title="Règles du jeu"
         @click="openRules"
       >
         <BookOpen aria-hidden="true" />
-        Règles
       </button>
 
     </header>
@@ -585,6 +579,18 @@ onBeforeUnmount(() => {
             }"
           ></span>
         </div>
+
+        <button
+          v-if="hasTimedCards"
+          type="button"
+          class="button button-ghost game-sound"
+          :aria-label="soundEnabled ? 'Désactiver le son du chronomètre' : 'Activer le son du chronomètre'"
+          :aria-pressed="soundEnabled"
+          @click="soundEnabled = !soundEnabled"
+        >
+          <Volume2 v-if="soundEnabled" aria-hidden="true" />
+          <VolumeX v-else aria-hidden="true" />
+        </button>
 
       </div>
 

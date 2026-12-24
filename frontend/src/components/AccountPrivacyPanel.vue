@@ -133,7 +133,7 @@ async function deleteAccount() {
 }
 .account-privacy-danger h3 {
   color: var(--color-red-dark);
-  font-size: 1.4rem;
+  font-size: var(--text-section);
   margin: 0;
 }
 .account-privacy-danger p {
@@ -148,6 +148,8 @@ async function deleteAccount() {
 }
 .account-delete-confirm {
   display: flex;
+  flex-direction: row;
+  min-height: var(--touch-target-small);
   gap: var(--space-3);
   align-items: flex-start;
   font-size: .9rem;

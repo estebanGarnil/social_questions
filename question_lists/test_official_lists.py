@@ -228,3 +228,38 @@ class OfficialListTests(TestCase):
             community_ids,
             [str(community.id)],
         )
+
+    def test_extended_icons_are_importable_and_exposed_in_catalog(self):
+        self.client.force_login(self.admin)
+
+        for icon in (
+            "list-ordered",
+            "ruler",
+            "flag",
+            "link",
+            "trending-up",
+            "message-circle-x",
+            "arrow-down-up",
+        ):
+            with self.subTest(icon=icon):
+                payload = self.payload()
+                payload["icon"] = icon
+
+                response = self.client.post(
+                    self.import_url(),
+                    {"file": self.make_upload(payload)},
+                )
+                self.assertEqual(response.status_code, 302)
+
+                question_list = QuestionList.objects.get(
+                    official_slug=payload["slug"],
+                )
+                self.assertEqual(question_list.icon, icon)
+                self.assertEqual(question_list.questions.count(), 2)
+
+                response = self.client.get(reverse("discovery-catalog"))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response.json()["official_lists"][0]["icon"],
+                    icon,
+                )
