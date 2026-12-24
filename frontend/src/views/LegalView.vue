@@ -202,23 +202,25 @@ function resetProgress() {
   padding-bottom: var(--space-6);
 }
 .df-legal-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-small);
   color: var(--color-ink);
   font-weight: 800;
   margin-bottom: var(--space-3);
 }
 .df-legal-page h1 {
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-size: var(--text-page);
   line-height: 1.12;
   overflow-wrap: anywhere;
   margin-bottom: var(--space-6);
 }
 .df-legal-paper {
-  border: var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border: var(--border-static);
+  border-radius: var(--radius-md);
+  box-shadow: none;
   background: var(--color-surface);
-  padding: clamp(20px, 4vw, 40px);
+  padding: clamp(16px, 4vw, 32px);
   display: grid;
   gap: var(--space-6);
   color: var(--color-ink);
@@ -230,7 +232,7 @@ function resetProgress() {
   padding-top: var(--space-6);
 }
 .df-legal-paper h2 {
-  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-size: var(--text-section);
   margin: 0 0 var(--space-3);
   line-height: 1.25;
 }
@@ -259,7 +261,7 @@ function resetProgress() {
 }
 .df-storage-actions {
   padding: var(--space-4);
-  border: var(--border-default);
+  border: var(--border-static);
   border-radius: var(--radius-md);
   background: var(--color-surface-soft);
   margin-bottom: var(--space-3);

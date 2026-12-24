@@ -12,22 +12,18 @@
   display: grid;
   align-content: start;
 
-  width: min(100% - 32px, 1000px);
+  width: min(100% - 2 * var(--page-gutter), 1000px);
 
-  gap: var(--space-6);
+  gap: var(--space-5);
 
-  padding-top: var(--space-6);
+  padding-top: var(--space-5);
   padding-bottom: var(--space-10);
 }
 
 .df-page-title {
   margin: 0;
 
-  font-size: clamp(
-    2rem,
-    6vw,
-    2.7rem
-  );
+  font-size: var(--text-page);
 
   line-height: 1.1;
 }
@@ -36,7 +32,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
 .df-feedback {
@@ -68,10 +64,10 @@
   color: var(--color-ink);
   background: var(--color-surface);
 
-  border: var(--border-default);
+  border: var(--border-static);
   border-radius: var(--radius-md);
 
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .df-list-heading {
@@ -109,7 +105,7 @@
 .df-list-title h3 {
   margin: 0;
 
-  font-size: 1.3rem;
+  font-size: var(--text-card);
 
   line-height: 1.15;
 
@@ -124,7 +120,7 @@
 
   color: var(--color-muted);
 
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: var(--font-weight-medium);
 
   overflow-wrap: anywhere;
@@ -165,7 +161,7 @@
 
   color: var(--color-muted);
 
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 
@@ -176,7 +172,7 @@
     minmax(0, 1fr)
   );
 
-  gap: var(--space-3);
+  gap: var(--space-2);
 
   margin-top: auto;
   padding-top: var(--space-2);
@@ -188,9 +184,7 @@
 
   padding-inline: var(--space-2);
 
-  font-size: 0.85rem;
-
-  box-shadow: var(--shadow-sm);
+  font-size: var(--text-small);
 }
 
 .df-list-actions svg {
@@ -229,10 +223,10 @@
 
   background: var(--color-surface);
 
-  border: var(--border-default);
-  border-radius: var(--radius-md);
+  border: var(--border-static);
+  border-radius: var(--radius-sm);
 
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .df-search-icon {
@@ -274,7 +268,7 @@
 .df-search-form:focus-within {
   border-color: var(--color-blue-dark);
 
-  box-shadow: 0 4px 0 var(--color-blue-dark);
+  box-shadow: 0 0 0 2px var(--color-blue);
 }
 
 .df-search-submit {
@@ -287,11 +281,9 @@
   min-width: 44px;
   min-height: 44px;
 
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
 
   font-size: 0.85rem;
-
-  box-shadow: var(--shadow-sm);
 }
 
 .df-search-submit span {
@@ -304,8 +296,8 @@
 
   flex-shrink: 0;
 
-  width: 32px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 
   padding: 0;
 
@@ -358,9 +350,9 @@
   border: var(--border-default);
   border-radius: var(--radius-sm);
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
 
   cursor: pointer;
@@ -380,7 +372,7 @@
 }
 
 .df-tab:active {
-  transform: translateY(2px);
+  transform: translateY(1px);
   box-shadow: none;
 }
 
@@ -415,12 +407,12 @@
   gap: var(--space-3);
 
   padding:
-    var(--space-8)
+    var(--space-6)
     var(--space-4);
 
   background: var(--color-surface);
 
-  border: var(--border-default);
+  border: var(--border-static);
   border-radius: var(--radius-md);
 
   text-align: center;
@@ -525,16 +517,16 @@
   display: flex;
   flex-direction: column;
 
-  gap: var(--space-5);
+  gap: var(--space-4);
 
-  padding: var(--space-5);
+  padding: var(--space-4);
 
   background: var(--color-surface);
 
-  border: var(--border-default);
+  border: var(--border-static);
   border-radius: var(--radius-md);
 
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .df-public-identity {
@@ -560,7 +552,7 @@
   border: var(--border-default);
   border-radius: var(--radius-md);
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 
   font-family: var(--font-heading);
   font-size: 2.2rem;
@@ -617,16 +609,16 @@
   width: 100%;
   max-width: 440px;
 
-  gap: var(--space-6);
+  gap: var(--space-5);
 
   padding: var(--space-5);
 
   background: var(--color-surface);
 
-  border: var(--border-default);
-  border-radius: var(--radius-lg);
+  border: var(--border-static);
+  border-radius: var(--radius-md);
 
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
 }
 
 .df-auth-heading {
@@ -641,8 +633,8 @@
 .df-auth-logo {
   display: block;
 
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
 
   object-fit: contain;
 }
@@ -650,11 +642,7 @@
 .df-auth-heading h1 {
   margin: 0;
 
-  font-size: clamp(
-    1.8rem,
-    6vw,
-    2.3rem
-  );
+  font-size: var(--text-page);
 }
 
 
@@ -690,7 +678,7 @@
     var(--space-3)
     var(--space-3);
 
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .df-password-field {
@@ -702,7 +690,7 @@
 }
 
 .df-password-field input {
-  padding-right: 48px;
+  padding-right: 52px;
 }
 
 .df-password-toggle {
@@ -714,8 +702,8 @@
   display: grid;
   place-items: center;
 
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 
   padding: 0;
 
@@ -771,6 +759,7 @@
   align-items: center;
   justify-content: center;
 
+  min-height: var(--touch-target-small);
   gap: var(--space-2);
 
   color: var(--color-blue-dark);

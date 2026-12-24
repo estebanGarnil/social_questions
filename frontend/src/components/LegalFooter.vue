@@ -19,11 +19,11 @@ const year = new Date().getFullYear()
 <style scoped>
 .df-legal-footer {
   margin-top: var(--space-8);
-  padding: var(--space-5) 0;
+  padding: var(--space-3) 0;
   border-top: 2px solid var(--color-ink);
   background: var(--color-surface);
   color: var(--color-muted);
-  font-size: .82rem;
+  font-size: var(--text-small);
 }
 .df-legal-footer-inner {
   display: flex;
@@ -39,13 +39,15 @@ const year = new Date().getFullYear()
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
+  gap: 0 var(--space-3);
 }
 .df-legal-footer a {
   color: var(--color-muted);
   text-decoration: underline;
   text-underline-offset: 3px;
-  padding-block: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-small);
 }
 .df-legal-footer a:hover,
 .df-legal-footer a.router-link-exact-active {
