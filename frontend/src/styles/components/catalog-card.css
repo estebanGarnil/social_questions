@@ -59,6 +59,42 @@
   --catalog-color: var(--color-orange, #f7b981);
 }
 
+.catalog-card[data-color="turquoise"] {
+  --catalog-color: var(--color-turquoise);
+}
+
+.catalog-card[data-color="indigo"] {
+  --catalog-color: var(--color-indigo);
+}
+
+.catalog-card[data-color="pink"] {
+  --catalog-color: var(--color-pink);
+}
+
+.catalog-card[data-color="lemon"] {
+  --catalog-color: var(--color-lemon);
+}
+
+.catalog-card[data-color="pistachio"] {
+  --catalog-color: var(--color-pistachio);
+}
+
+.catalog-card[data-color="tangerine"] {
+  --catalog-color: var(--color-tangerine);
+}
+
+.catalog-card[data-color="mauve"] {
+  --catalog-color: var(--color-mauve);
+}
+
+.catalog-card[data-color="slate"] {
+  --catalog-color: var(--color-slate);
+}
+
+.catalog-card[data-color="sand"] {
+  --catalog-color: var(--color-sand);
+}
+
 /* ----------------------------------------------------------
    3. Shared content
    ---------------------------------------------------------- */

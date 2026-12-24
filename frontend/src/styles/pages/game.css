@@ -68,6 +68,42 @@
   --game-color: var(--color-orange, #f7b981);
 }
 
+.game-page[data-color="turquoise"] {
+  --game-color: var(--color-turquoise);
+}
+
+.game-page[data-color="indigo"] {
+  --game-color: var(--color-indigo);
+}
+
+.game-page[data-color="pink"] {
+  --game-color: var(--color-pink);
+}
+
+.game-page[data-color="lemon"] {
+  --game-color: var(--color-lemon);
+}
+
+.game-page[data-color="pistachio"] {
+  --game-color: var(--color-pistachio);
+}
+
+.game-page[data-color="tangerine"] {
+  --game-color: var(--color-tangerine);
+}
+
+.game-page[data-color="mauve"] {
+  --game-color: var(--color-mauve);
+}
+
+.game-page[data-color="slate"] {
+  --game-color: var(--color-slate);
+}
+
+.game-page[data-color="sand"] {
+  --game-color: var(--color-sand);
+}
+
 /* ----------------------------------------------------------
    3. Header
    ---------------------------------------------------------- */

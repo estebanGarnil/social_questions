@@ -9,6 +9,15 @@ export type CatalogColor =
   | "scarlet"
   | "purple"
   | "orange"
+  | "turquoise"
+  | "indigo"
+  | "pink"
+  | "lemon"
+  | "pistachio"
+  | "tangerine"
+  | "mauve"
+  | "slate"
+  | "sand"
 
 export type CatalogIcon =
   | "gamepad-2"

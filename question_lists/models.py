@@ -45,6 +45,15 @@ class QuestionList(TimeStampedUUIDModel):
         SCARLET = "scarlet", "Rouge vif"
         PURPLE = "purple", "Violet"
         ORANGE = "orange", "Orange"
+        TURQUOISE = "turquoise", "Turquoise"
+        INDIGO = "indigo", "Indigo"
+        PINK = "pink", "Rose"
+        LEMON = "lemon", "Citron"
+        PISTACHIO = "pistachio", "Pistache"
+        TANGERINE = "tangerine", "Mandarine"
+        MAUVE = "mauve", "Mauve"
+        SLATE = "slate", "Bleu ardoise"
+        SAND = "sand", "Sable"
 
     class Icon(models.TextChoices):
         GAMEPAD = "gamepad-2", "Manette"

@@ -39,6 +39,18 @@
 
   --color-purple: #c6b3f5;
 
+  --color-orange: #f7b981;
+
+  --color-turquoise: #79dccb;
+  --color-indigo: #8ea6f1;
+  --color-pink: #e2a3dd;
+  --color-lemon: #f4df7d;
+  --color-pistachio: #b0d97b;
+  --color-tangerine: #f6a46f;
+  --color-mauve: #e8b4f1;
+  --color-slate: #9bbbc5;
+  --color-sand: #dcc6a3;
+
   /* Typography */
 
   --font-heading: "Fredoka Variable", sans-serif;
