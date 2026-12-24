@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue"
+import { Plus } from "lucide-vue-next"
 
 import { api } from "@/api/http"
 
@@ -145,6 +146,18 @@ onMounted(loadCatalog)
         Aucune liste disponible pour le moment.
       </div>
 
+    </div>
+
+    <!-- Create a personal list -->
+
+    <div class="catalog-create">
+      <RouterLink
+        class="button button-secondary button-large catalog-create-button"
+        :to="{ name: 'list-create' }"
+      >
+        <Plus :size="22" aria-hidden="true" />
+        Créer ma propre liste
+      </RouterLink>
     </div>
 
   </div>

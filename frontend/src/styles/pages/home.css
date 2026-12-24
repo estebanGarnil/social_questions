@@ -197,3 +197,34 @@
       repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* ----------------------------------------------------------
+   9. Create a personal list
+   ---------------------------------------------------------- */
+
+.catalog-create {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-10);
+}
+
+.catalog-create .catalog-create-button {
+  width: min(100%, 360px);
+}
+
+.catalog-create-button svg {
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .catalog-create {
+    margin-top: var(--space-12);
+  }
+}
+
+@media (min-width: 1000px) {
+  .catalog-create {
+    margin-top: var(--space-16);
+  }
+}
