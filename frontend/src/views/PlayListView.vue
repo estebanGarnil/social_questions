@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   ref,
   watch,
@@ -63,7 +64,9 @@ const error = ref("")
 const soundEnabled = ref(true)
 const showIntro = ref(false)
 const rulesOpen = ref(false)
-const rulesDialog = ref<HTMLDialogElement | null>(null)
+const rulesVisible = computed(() => showIntro.value || rulesOpen.value)
+const rulesScreen = ref<HTMLElement | null>(null)
+const rulesTrigger = ref<HTMLButtonElement | null>(null)
 const description = computed(() => game.value?.description?.trim() ?? "")
 const activeTimer = computed(() => {
   const question = currentQuestion.value
@@ -197,7 +200,7 @@ function startSeries(resetCycle = false) {
 }
 
 function previousQuestion() {
-  if (currentIndex.value <= 0) return
+  if (rulesVisible.value || currentIndex.value <= 0) return
 
   currentIndex.value--
 
@@ -208,7 +211,7 @@ function previousQuestion() {
 }
 
 function nextQuestion() {
-  if (finished.value || !currentQuestion.value) {
+  if (rulesVisible.value || finished.value || !currentQuestion.value) {
     return
   }
 
@@ -234,6 +237,7 @@ function nextQuestion() {
 }
 
 function continueGame() {
+  if (rulesVisible.value) return
   startSeries(listCompleted.value)
 }
 
@@ -246,20 +250,35 @@ function beginGame() {
 }
 
 function openRules() {
-  const dialog = rulesDialog.value
-  if (!dialog || dialog.open || !description.value) return
-  dialog.showModal()
+  if (loading.value || error.value || rulesVisible.value || !description.value) return
+
+  // Keep the game stage mounted with v-show. Its card and timer
+  // retain their internal state while the rules occupy the screen.
   rulesOpen.value = true
+  void nextTick(() => {
+    if (!rulesOpen.value) return
+    window.scrollTo({ top: 0, behavior: "auto" })
+    rulesScreen.value?.focus({ preventScroll: true })
+  })
 }
 
 function closeRules() {
-  if (rulesDialog.value?.open) rulesDialog.value.close()
   rulesOpen.value = false
 }
 
-function onRulesDialogClose() {
-  // Includes Escape; ignore a delayed close event if reopened already.
-  if (!rulesDialog.value?.open) rulesOpen.value = false
+function dismissRules() {
+  if (showIntro.value) {
+    beginGame()
+    return
+  }
+
+  if (!rulesOpen.value) return
+  closeRules()
+  void nextTick(() => {
+    if (rulesVisible.value || loading.value) return
+    window.scrollTo({ top: 0, behavior: "auto" })
+    rulesTrigger.value?.focus({ preventScroll: true })
+  })
 }
 
 
@@ -383,10 +402,10 @@ onBeforeUnmount(() => {
       </button>
 
       <button
-        v-if="description && !showIntro && !loading && !error"
+        v-if="description && !rulesVisible && !loading && !error"
+        ref="rulesTrigger"
         type="button"
         class="button button-ghost game-rules-trigger"
-        aria-haspopup="dialog"
         @click="openRules"
       >
         <BookOpen aria-hidden="true" />
@@ -394,6 +413,25 @@ onBeforeUnmount(() => {
       </button>
 
     </header>
+
+    <!-- The same rules screen is used for the introduction and during play. -->
+    <section
+      v-if="rulesVisible && !loading && !error"
+      ref="rulesScreen"
+      class="game-intro"
+      tabindex="-1"
+      aria-labelledby="game-intro-title"
+    >
+      <GameRules
+        :description="description"
+        :question-count="totalQuestions"
+        heading-id="game-intro-title"
+      />
+      <button type="button" class="button button-primary game-rules-action" @click="dismissRules">
+        {{ showIntro ? "C’est parti !" : finished || !currentQuestion ? "Fermer" : "Reprendre la partie" }}
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </section>
 
     <!-- Loading -->
 
@@ -421,23 +459,11 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- Introduction: no question or timer is mounted yet. -->
-    <section v-else-if="showIntro" class="game-intro" aria-labelledby="game-intro-title">
-      <GameRules
-        :description="description"
-        :question-count="totalQuestions"
-        heading-id="game-intro-title"
-      />
-      <button type="button" class="button button-primary game-rules-action" @click="beginGame">
-        C’est parti !
-        <ArrowRight aria-hidden="true" />
-      </button>
-    </section>
-
     <!-- Empty list -->
 
     <div
-      v-else-if="!totalQuestions"
+      v-else-if="!showIntro && !totalQuestions"
+      v-show="!rulesOpen"
       class="game-state"
     >
       <div class="game-empty">
@@ -448,7 +474,8 @@ onBeforeUnmount(() => {
     <!-- End of series -->
 
     <section
-      v-else-if="finished"
+      v-else-if="!showIntro && finished"
+      v-show="!rulesOpen"
       class="game-finished"
     >
 
@@ -530,7 +557,8 @@ onBeforeUnmount(() => {
     <!-- Active game -->
 
     <section
-      v-else-if="currentQuestion"
+      v-else-if="!showIntro && currentQuestion"
+      v-show="!rulesOpen"
       class="game-stage"
     >
 
@@ -608,25 +636,6 @@ onBeforeUnmount(() => {
       </div>
 
     </section>
-
-    <!-- The game remains mounted underneath the native modal dialog. -->
-    <dialog
-      v-if="description && !showIntro && !loading && !error"
-      ref="rulesDialog"
-      class="game-rules-dialog"
-      aria-labelledby="game-rules-dialog-title"
-      @close="onRulesDialogClose"
-    >
-      <GameRules
-        :description="description"
-        :question-count="totalQuestions"
-        heading-id="game-rules-dialog-title"
-      />
-      <button type="button" class="button button-primary game-rules-action" @click="closeRules">
-        {{ finished || !currentQuestion ? "Fermer" : "Reprendre la partie" }}
-        <ArrowRight aria-hidden="true" />
-      </button>
-    </dialog>
 
   </div>
 </template>
