@@ -5,11 +5,15 @@ import { useRoute } from "vue-router"
 import AppHeader from "@/components/AppHeader.vue"
 import LegalFooter from "@/components/LegalFooter.vue"
 
+import { useScreenWakeLock } from "@/composables/useScreenWakeLock"
+
 const route = useRoute()
 
 const isPlaying = computed(() =>
   route.name === "list-play",
 )
+
+useScreenWakeLock(isPlaying)
 </script>
 
 <template>
