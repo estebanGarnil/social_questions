@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 from .bulk_questions import BulkQuestionView
 from .catalog import CatalogView
 from .game import GameView
+from .offline import OfflinePackView
 
 from .views import (
     CollaborationCollectionView,
@@ -34,6 +35,11 @@ router.register(
 
 
 urlpatterns = [
+    path(
+        "discovery/offline/",
+        OfflinePackView.as_view(),
+        name="discovery-offline",
+    ),
     path(
         "discovery/catalog/",
         CatalogView.as_view(),
@@ -81,3 +87,4 @@ urlpatterns = [
     ),
     path("", include(router.urls)),
 ]
+

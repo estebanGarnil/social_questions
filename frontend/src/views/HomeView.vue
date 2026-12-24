@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue"
+import { onBeforeUnmount, onMounted, ref } from "vue"
 import { Plus } from "lucide-vue-next"
 
 import { api } from "@/api/http"
@@ -8,6 +8,8 @@ import { api } from "@/api/http"
 import CatalogListCard from "@/components/CatalogListCard.vue"
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
+import PwaPanel from "@/components/PwaPanel.vue"
+import { isNetworkFailure, loadOfflineCatalog, refreshOfflinePack } from "@/pwa/offline"
 
 import type { Catalog } from "@/types/catalog"
 
@@ -19,30 +21,61 @@ const catalog = ref<Catalog | null>(null)
 
 const loading = ref(true)
 const error = ref("")
+const offline = ref(false)
+
+let currentLoad = 0
 
 async function loadCatalog() {
+  const version = ++currentLoad
   loading.value = true
   error.value = ""
+  offline.value = false
 
   try {
-    const response = await api.get<Catalog>(
-      "/discovery/catalog/",
-    )
+    let result: Catalog | null = null
+    if (navigator.onLine) {
+      try {
+        const response = await api.get<Catalog>("/discovery/catalog/", { timeout: 5_000 })
+        result = response.data
+      } catch (requestError) {
+        if (!isNetworkFailure(requestError)) throw requestError
+      }
+    }
 
-    catalog.value = response.data
+    if (version !== currentLoad) return
 
+    if (result) {
+      catalog.value = result
+      // Refresh atomically without blocking the ordinary home screen.
+      void refreshOfflinePack()
+    } else {
+      const downloaded = await loadOfflineCatalog()
+      if (version !== currentLoad) return
+      offline.value = true
+      catalog.value = downloaded
+      if (!downloaded) error.value = "Connecte-toi à Internet une première fois pour télécharger les jeux."
+    }
   } catch (requestError) {
-    error.value = apiErrorMessage(
-      requestError,
-      "Impossible de charger les listes pour le moment.",
-    )
-
+    if (version !== currentLoad) return
+    error.value = apiErrorMessage(requestError, "Impossible de charger les listes pour le moment.")
   } finally {
-    loading.value = false
+    if (version === currentLoad) loading.value = false
   }
 }
 
-onMounted(loadCatalog)
+function handleOnline() { void loadCatalog() }
+function handleOffline() { void loadCatalog() }
+
+onMounted(() => {
+  void loadCatalog()
+  window.addEventListener("online", handleOnline)
+  window.addEventListener("offline", handleOffline)
+})
+onBeforeUnmount(() => {
+  currentLoad++
+  window.removeEventListener("online", handleOnline)
+  window.removeEventListener("offline", handleOffline)
+})
 </script>
 
 <template>
@@ -51,6 +84,10 @@ onMounted(loadCatalog)
     <h1 class="catalog-home-title">
       On joue à quoi ?
     </h1>
+
+    <p v-if="offline && !loading && catalog" class="catalog-offline-notice" role="status">
+      Hors connexion · Jeux téléchargés
+    </p>
 
     <!-- Loading -->
 
@@ -150,7 +187,7 @@ onMounted(loadCatalog)
 
     <!-- Create a personal list -->
 
-    <div class="catalog-create">
+    <div v-if="!offline" class="catalog-create">
       <RouterLink
         class="button button-secondary button-large catalog-create-button"
         :to="{ name: 'list-create' }"
@@ -160,5 +197,18 @@ onMounted(loadCatalog)
       </RouterLink>
     </div>
 
+    <PwaPanel :offline="offline" />
+
   </div>
 </template>
+
+<style scoped>
+.catalog-offline-notice {
+  margin: 0 0 16px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+</style>
+
+

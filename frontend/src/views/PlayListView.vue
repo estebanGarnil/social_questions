@@ -22,6 +22,7 @@ import {
 } from "lucide-vue-next"
 
 import { api } from "@/api/http"
+import { isNetworkFailure, loadOfflineGame } from "@/pwa/offline"
 
 import ErrorNotice from "@/components/ErrorNotice.vue"
 import LoadingState from "@/components/LoadingState.vue"
@@ -313,16 +314,33 @@ async function loadGame() {
   finished.value = false
 
   try {
-    const response = await api.get<GameData>(
-      `/lists/${encodeURIComponent(listId)}/play/`,
-      {
-        signal: controller.signal,
-      },
-    )
+    let result: GameData | null = null
+    if (navigator.onLine) {
+      try {
+        const response = await api.get<GameData>(
+          `/lists/${encodeURIComponent(listId)}/play/`,
+          { signal: controller.signal, timeout: 5_000 },
+        )
+        result = response.data
+      } catch (requestError) {
+        if (!isNetworkFailure(requestError)) throw requestError
+      }
+    }
 
     if (version !== requestVersion) return
 
-    game.value = response.data
+    if (!result) {
+      result = await loadOfflineGame(listId)
+    }
+
+    if (version !== requestVersion) return
+
+    if (!result) {
+      error.value = "Cette liste n’a pas été téléchargée. Connecte-toi à Internet pour jouer."
+      return
+    }
+
+    game.value = result
 
     seenQuestions.value = loadSeenQuestions(
       game.value.id,
@@ -645,3 +663,4 @@ onBeforeUnmount(() => {
 
   </div>
 </template>
+
