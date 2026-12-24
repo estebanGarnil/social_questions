@@ -52,6 +52,16 @@
   --color-slate: #9bbbc5;
   --color-sand: #dcc6a3;
 
+  /* Semantic roles — list colors stay independent */
+  --color-action: var(--color-green);
+  --color-action-hover: var(--color-green-hover);
+  --color-info: var(--color-blue);
+  --color-info-hover: var(--color-blue-hover);
+  --color-warning: var(--color-yellow);
+  --color-warning-hover: var(--color-yellow-hover);
+  --color-danger: var(--color-red);
+  --color-danger-hover: var(--color-red-hover);
+
   /* Typography */
 
   --font-heading: "Fredoka Variable", sans-serif;
@@ -62,6 +72,13 @@
   --font-weight-semibold: 700;
   --font-weight-bold: 800;
 
+  --text-page: clamp(1.875rem, 6vw, 2rem);
+  --text-section: clamp(1.375rem, 4.5vw, 1.5rem);
+  --text-card: 1.125rem;
+  --text-body: max(1rem, 16px);
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
+
   /* Borders */
 
   --border-width: 2px;
@@ -69,11 +86,13 @@
   --border-color: var(--color-ink);
 
   --border-default: var(--border-width) solid var(--border-color);
+  --border-static: 1px solid var(--border-color);
+  --border-field: 1px solid var(--border-color);
 
   /* Border radius */
 
   --radius-xs: 6px;
-  --radius-sm: 9px;
+  --radius-sm: 10px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
@@ -91,6 +110,10 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
+
+  --touch-target: 48px;
+  --touch-target-small: 44px;
+  --page-gutter: var(--space-4);
 
   /* Solid shadows */
 
@@ -129,6 +152,16 @@
 
   font-family: var(--font-body);
   font-weight: var(--font-weight-normal);
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --text-page: clamp(2.125rem, 4vw, 2.75rem);
+    --text-section: clamp(1.5rem, 3vw, 1.875rem);
+    --page-gutter: var(--space-6);
+  }
 }
 
 /* ----------------------------------------------------------
@@ -169,8 +202,23 @@ h6 {
   letter-spacing: -0.02em;
 }
 
+h1 {
+  font-size: var(--text-page);
+  line-height: 1.12;
+}
+
+h2 {
+  font-size: var(--text-section);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: var(--text-card);
+  line-height: 1.25;
+}
+
 p {
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 strong,
@@ -185,7 +233,7 @@ b {
 
 :focus-visible {
   outline: 3px solid var(--color-blue-dark);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
 /* ----------------------------------------------------------
@@ -196,22 +244,30 @@ b {
   --button-background: var(--color-surface);
   --button-hover: var(--color-surface-soft);
   --button-color: var(--color-ink);
+  --button-shadow: var(--shadow-md);
 
-  min-height: 48px;
-
-  padding-inline: var(--space-5);
+  display: inline-flex;
+  min-width: 0;
+  min-height: var(--touch-target);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
 
   color: var(--button-color);
   background: var(--button-background);
-
   border: var(--border-default);
   border-radius: var(--radius-sm);
-
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--button-shadow);
 
   font-family: var(--font-body);
+  font-size: 1rem;
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
 
   transition:
     background var(--transition-fast),
@@ -219,49 +275,57 @@ b {
     box-shadow var(--transition-fast);
 }
 
-/* Primary */
-
-.button-primary {
-  --button-background: var(--color-blue);
-  --button-hover: var(--color-blue-hover);
+.button svg {
+  flex-shrink: 0;
 }
 
-/* Secondary */
-
+/* Positive actions. Keep the existing secondary class as an alias:
+   current templates use it for create, continue and next. */
+.button-primary,
 .button-secondary {
-  --button-background: var(--color-green);
-  --button-hover: var(--color-green-hover);
+  --button-background: var(--color-action);
+  --button-hover: var(--color-action-hover);
 }
 
-/* Accent */
+.button-info {
+  --button-background: var(--color-info);
+  --button-hover: var(--color-info-hover);
+}
 
 .button-accent {
-  --button-background: var(--color-yellow);
-  --button-hover: var(--color-yellow-hover);
+  --button-background: var(--color-warning);
+  --button-hover: var(--color-warning-hover);
 }
 
-/* Neutral */
+.button-danger {
+  --button-background: var(--color-danger);
+  --button-hover: var(--color-danger-hover);
+}
 
+/* Secondary visual treatment: neutral, no raised shadow. */
 .button-ghost {
   --button-background: var(--color-surface);
   --button-hover: var(--color-surface-soft);
+  --button-shadow: none;
 }
 
-/* Danger */
-
-.button-danger {
-  --button-background: var(--color-red);
-  --button-hover: var(--color-red-hover);
+/* Tertiary actions: an unobtrusive text button. */
+.button-tertiary {
+  --button-background: transparent;
+  --button-hover: var(--color-surface-soft);
+  --button-shadow: none;
+  border-color: transparent;
 }
 
 /* Sizes */
-
 .button-small {
-  min-height: 40px;
+  min-height: var(--touch-target-small);
   padding-inline: var(--space-3);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
+}
 
-  box-shadow: var(--shadow-sm);
+.button-small:not(.button-ghost):not(.button-tertiary) {
+  --button-shadow: var(--shadow-sm);
 }
 
 .button-large {
@@ -274,25 +338,11 @@ b {
   width: 100%;
 }
 
-/* Hover */
-
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:disabled):not(.disabled) {
     background: var(--button-hover);
-    border-color: var(--border-color);
-  }
-
-  .button-primary:hover:not(:disabled) {
-    box-shadow: var(--shadow-md);
-    transform: none;
-  }
-
-  .button-small.button-primary:hover:not(:disabled) {
-    box-shadow: var(--shadow-sm);
   }
 }
-
-/* Pressed */
 
 .button:active:not(:disabled):not(.disabled) {
   transform: translateY(3px);
@@ -304,13 +354,16 @@ b {
   box-shadow: none;
 }
 
-/* Disabled */
+.button-ghost:active:not(:disabled):not(.disabled),
+.button-tertiary:active:not(:disabled):not(.disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
 
 .button:disabled,
 .button.disabled {
   opacity: 0.55;
   cursor: not-allowed;
-
   transform: none;
   box-shadow: none;
 }
@@ -320,30 +373,39 @@ b {
    ---------------------------------------------------------- */
 
 label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
   color: var(--color-ink);
+  font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
 }
 
-input,
+/* Text-entry controls only: leave native checkboxes and file pickers usable. */
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])),
 textarea,
 select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
   color: var(--color-ink);
   background: var(--color-surface);
-
-  border: var(--border-default);
+  border: var(--border-field);
   border-radius: var(--radius-sm);
-
   font-family: var(--font-body);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-
+  line-height: 1.4;
   transition:
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 }
 
-input,
-select {
-  min-height: 48px;
+textarea {
+  min-height: 88px;
+  resize: vertical;
 }
 
 input::placeholder,
@@ -352,19 +414,35 @@ textarea::placeholder {
   opacity: 1;
 }
 
-input:focus,
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])):focus,
 textarea:focus,
 select:focus {
   border-color: var(--color-blue-dark);
-  box-shadow: 0 0 0 3px var(--color-blue);
-  outline: none;
+  box-shadow: 0 0 0 2px var(--color-blue);
+  outline: 1px solid var(--color-blue-dark);
+  outline-offset: 0;
 }
 
-input:disabled,
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])):disabled,
 textarea:disabled,
 select:disabled {
   background: var(--color-surface-soft);
   cursor: not-allowed;
+  opacity: 0.65;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: var(--color-green-dark);
+}
+
+input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* ----------------------------------------------------------
@@ -373,19 +451,19 @@ select:disabled {
 
 .global-search {
   background: var(--color-surface);
-
   border: var(--border-default);
   border-radius: var(--radius-sm);
-
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .global-search:focus-within {
   border-color: var(--color-blue-dark);
-  box-shadow: 0 3px 0 var(--color-blue-dark);
+  box-shadow: 0 0 0 2px var(--color-blue);
 }
 
-.global-search input {
+.global-search input,
+.global-search input:focus,
+.list-editor-search input:focus {
   border: none;
   background: transparent;
   box-shadow: none;
@@ -424,22 +502,20 @@ select:disabled {
    7. Cards and surfaces
    ---------------------------------------------------------- */
 
-.list-card,
-.detail-hero,
-.auth-card,
-.editor-panel,
-.player-card {
+.list-card {
   background: var(--color-surface);
-
   border: var(--border-default);
   border-radius: var(--radius-md);
-
   box-shadow: var(--shadow-md);
 }
 
+.detail-hero,
+.auth-card,
+.editor-panel,
+.player-card,
 .empty-panel {
   background: var(--color-surface);
-  border: var(--border-default);
+  border: var(--border-static);
   border-radius: var(--radius-md);
   box-shadow: none;
 }
@@ -694,6 +770,14 @@ select:disabled {
   border-radius: var(--radius-md);
 }
 
+/* Existing mobile form controls: prevent automatic zoom on text entry. */
+@media (max-width: 899px) {
+  .list-editor-collaborator-actions select:not([multiple]) {
+    min-height: var(--touch-target-small);
+    font-size: var(--text-body);
+  }
+}
+
 /* ----------------------------------------------------------
    15. Reduced motion
    ---------------------------------------------------------- */
@@ -703,6 +787,7 @@ select:disabled {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
