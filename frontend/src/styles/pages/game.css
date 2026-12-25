@@ -38,7 +38,7 @@
 @media (max-width: 899px) {
   @supports (-webkit-touch-callout: none) {
     .game-page {
-      padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-3) + 12px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-3) + var(--ios-status-bar-clearance, 12px));
     }
   }
 }

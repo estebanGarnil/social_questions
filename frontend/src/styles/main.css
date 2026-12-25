@@ -17,6 +17,24 @@ html {
   text-size-adjust: 100%;
 }
 
+/* iOS: apply the scroll-boundary policy to the root viewport as well.
+   Keep the existing body rule and normal page scrolling. */
+@media (max-width: 899px) {
+  @supports (-webkit-touch-callout: none) {
+    html {
+      overscroll-behavior-y: none;
+      --ios-status-bar-clearance: 12px;
+    }
+
+    /* The installed app has a slightly taller translucent status bar. */
+    @media (display-mode: standalone) {
+      html {
+        --ios-status-bar-clearance: 20px;
+      }
+    }
+  }
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
